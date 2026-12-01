@@ -13,6 +13,7 @@ import {
   HookLabVariant,
 } from "@/services/api";
 import { logAppEvent } from "@/utils/analytics";
+import { recordPositiveAction } from "@/utils/reviewPrompt";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import * as Clipboard from "expo-clipboard";
@@ -328,6 +329,7 @@ export default function HookLabScreen() {
       posthog?.capture("hook_lab_copy", { style: v.style, platform: session?.platform ?? platform });
       logAppEvent("hook_lab_copy", { style: v.style });
       setTimeout(() => setCopiedIndex(null), 2000);
+      void recordPositiveAction("hook_lab_copy");
     } catch {
       Alert.alert(t("home.alertError"), t("common.alertClipboardError"));
     }

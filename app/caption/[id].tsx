@@ -1,4 +1,5 @@
 import TypeWriterText from "@/components/TypeWriterText";
+import { recordPositiveAction } from "@/utils/reviewPrompt";
 import GlassSkeleton from "@/components/GlassSkeleton";
 import HapticButton from "@/components/HapticButton";
 import { GlassTheme } from "@/constants/LiquidGlass";
@@ -363,6 +364,7 @@ export default function CaptionDetailScreen() {
         setCopiedIndex(index);
         showToast(t("common.copiedDesc"), "success");
         setTimeout(() => setCopiedIndex(null), 2000);
+        void recordPositiveAction("caption_copy");
       } catch {
         Alert.alert(t("home.alertError"), t("common.alertClipboardError"));
       }
@@ -376,7 +378,8 @@ export default function CaptionDetailScreen() {
       return;
     }
     try {
-      await Share.share({ message: textToShare });
+      const result = await Share.share({ message: textToShare });
+      if (result.action === Share.sharedAction) void recordPositiveAction("caption_share");
     } catch {
       Alert.alert(t("home.alertError"), t("common.alertShareError"));
     }

@@ -23,6 +23,7 @@ import { useToast } from "../../context/ToastContext";
 import { GlassTheme } from "../../constants/LiquidGlass";
 import { api, getToken } from "../../services/api";
 import { router } from "expo-router";
+import { recordPositiveAction } from "@/utils/reviewPrompt";
 
 interface HistoryItem {
   id: string;
@@ -92,6 +93,7 @@ export default function HistoryScreen() {
 
     setCopiedId(item.id);
     setTimeout(() => setCopiedId(null), 1800);
+    void recordPositiveAction("history_copy");
   }, []);
 
   const formatDate = (iso: string) => {
