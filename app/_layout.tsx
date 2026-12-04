@@ -220,6 +220,11 @@ export default function RootLayout() {
     if (rcApiKey) {
       try {
         Purchases.configure({ apiKey: rcApiKey });
+        // Apple Ads: hangi reklam kelimesinin abonelik/satın alma getirdiğini RevenueCat'te görmek için.
+        // AdServices token'ı ATT izni gerektirmez.
+        if (Platform.OS === "ios") {
+          Purchases.enableAdServicesAttributionTokenCollection().catch(() => {});
+        }
       } catch (err: unknown) {
         console.error(
           "[RevenueCat] Yapılandırma hatası:",
