@@ -36,6 +36,19 @@ const authLimiter = rateLimit({
   message: { error: "Çok fazla istek. Lütfen daha sonra tekrar deneyin." }
 });
 const apiLimiter = rateLimit({ windowMs: 60 * 1000, max: 200, standardHeaders: true, legacyHeaders: false });
+// Misafir hesabı ücretsiz kredi verdiği için IP başına saatte en fazla birkaç tane açılabilir
+const guestLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Çok fazla istek. Lütfen daha sonra tekrar deneyin." }
+});
+
+// "Önce dene": misafir 2 kredi alır, hesap oluşturunca +3 (toplam normal kayıttaki 5 krediye eşit)
+const GUEST_CREDITS = 2;
+const SIGNUP_CREDITS = 5;
+const GUEST_UPGRADE_BONUS = SIGNUP_CREDITS - GUEST_CREDITS;
 
 const upload = multer({
   storage,
@@ -79,6 +92,7 @@ const EN_ERRORS = {
   "Oturum bulunamadı.": "Session not found.",
   "Geçersiz geri bildirim.": "Invalid feedback.",
   "Geçersiz tercih.": "Invalid preference.",
+  "Misafir oturumu başlatılamadı.": "Couldn't start a guest session.",
 };
 app.use((req, res, next) => {
   const al = (req.get("accept-language") || "").toLowerCase();
@@ -143,6 +157,84 @@ async function dbHealthCheck() {
 // Genel API rate limiting (authLimiter yalnızca register/login uç noktalarında uygulanır)
 app.use("/api", apiLimiter);
 
+// ─── MİSAFİR ("ÖNCE DENE") ───
+// Uygulama, kullanıcı hesap açmadan önce bir misafir hesabıyla çalışır. Misafir sonradan
+// kayıt olur ya da giriş yaparsa istemci misafir token'ını Authorization başlığında gönderir;
+// burada o misafir hesabı gerçek hesaba dönüştürülür ya da mevcut hesaba taşınır.
+
+/** İstekteki token bir misafir hesabına aitse onun id'sini döner, değilse null. */
+async function guestIdFromRequest(req) {
+  const header = req.headers["authorization"];
+  const token = header && header.split(" ")[1];
+  if (!token) return null;
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    const r = await pool.query("SELECT id FROM profiles WHERE id = $1 AND is_guest = true", [decoded.userId]);
+    return r.rows[0]?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Misafir hesabını yeni gerçek hesaba çevirir (aynı satır: geçmiş ve krediler korunur). */
+async function convertGuest(guestId, { email, passwordHash, ageRange }) {
+  const r = await pool.query(
+    `UPDATE profiles
+        SET email = $2, password_hash = $3, age_range = COALESCE($4, age_range),
+            is_guest = false, credits = credits + $5
+      WHERE id = $1 AND is_guest = true
+      RETURNING id, email`,
+    [guestId, email, passwordHash, ageRange || null, GUEST_UPGRADE_BONUS],
+  );
+  return r.rows[0] || null;
+}
+
+/** Misafirin ürettiği başlıkları mevcut hesaba taşır ve misafir hesabı siler. Hata girişi engellemez. */
+async function mergeGuestInto(guestId, userId) {
+  if (!guestId || String(guestId) === String(userId)) return;
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("UPDATE generated_captions SET user_id = $2 WHERE user_id = $1", [guestId, userId]);
+    await client.query("SAVEPOINT hook_lab");
+    try {
+      await client.query("UPDATE hook_lab_sessions SET user_id = $2 WHERE user_id = $1", [guestId, userId]);
+    } catch (e) {
+      await client.query("ROLLBACK TO SAVEPOINT hook_lab");
+      console.warn("[Guest] hook_lab_sessions taşınamadı:", e.message);
+    }
+    await client.query("DELETE FROM profiles WHERE id = $1 AND is_guest = true", [guestId]);
+    await client.query("COMMIT");
+    console.log("[Guest] Misafir hesabı mevcut hesaba taşındı:", guestId, "→", userId);
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
+    console.error("[Guest] Taşıma hatası:", err.message);
+  } finally {
+    client.release();
+  }
+}
+
+app.post("/api/auth/guest", guestLimiter, async (req, res) => {
+  try {
+    // Benzersiz ve hiçbir zaman gerçek bir adrese denk gelmeyen yer tutucu e-posta (.invalid alan adı)
+    const placeholderEmail = `guest-${crypto.randomUUID()}@guest.capshion.invalid`;
+    const hashedPassword = await bcrypt.hash(crypto.randomUUID(), 10);
+    const result = await pool.query(
+      `INSERT INTO profiles (email, password_hash, credits, is_guest, created_at)
+       VALUES ($1, $2, $3, true, NOW())
+       RETURNING id`,
+      [placeholderEmail, hashedPassword, GUEST_CREDITS],
+    );
+    const userId = result.rows[0].id;
+    const token = jwt.sign({ userId, guest: true }, JWT_SECRET, { expiresIn: "365d" });
+    console.log("[Guest] Misafir hesabı oluşturuldu, id:", userId);
+    return res.status(201).json({ user: { id: userId, email: null, is_guest: true }, token });
+  } catch (err) {
+    console.error("[Guest] Hata:", err.message);
+    return res.status(500).json({ error: "Misafir oturumu başlatılamadı." });
+  }
+});
+
 app.post("/api/auth/register", authLimiter, async (req, res) => {
   console.log(
     "[Register] İstek alındı, body:",
@@ -179,15 +271,27 @@ app.post("/api/auth/register", authLimiter, async (req, res) => {
     console.log("[Register] Şifre hash'leniyor...");
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    console.log("[Register] Kullanıcı veritabanına ekleniyor...");
-    const result = await pool.query(
-      `INSERT INTO profiles (email, password_hash, age_range, credits, created_at)
-       VALUES ($1, $2, $3, 5, NOW())
-       RETURNING id`,
-      [email, hashedPassword, ageRange || null],
-    );
+    // Misafir olarak deneyen kullanıcı kayıt oluyorsa aynı hesabı gerçek hesaba çevir
+    const guestId = await guestIdFromRequest(req);
+    let userId;
+    if (guestId) {
+      const converted = await convertGuest(guestId, { email, passwordHash: hashedPassword, ageRange });
+      if (converted) {
+        userId = converted.id;
+        console.log("[Register] Misafir hesabı gerçek hesaba çevrildi, id:", userId);
+      }
+    }
 
-    const userId = result.rows[0].id;
+    if (!userId) {
+      console.log("[Register] Kullanıcı veritabanına ekleniyor...");
+      const result = await pool.query(
+        `INSERT INTO profiles (email, password_hash, age_range, credits, created_at)
+         VALUES ($1, $2, $3, $4, NOW())
+         RETURNING id`,
+        [email, hashedPassword, ageRange || null, SIGNUP_CREDITS],
+      );
+      userId = result.rows[0].id;
+    }
     console.log("[Register] Kullanıcı oluşturuldu, id:", userId);
 
     const token = jwt.sign(
@@ -243,6 +347,9 @@ app.post("/api/auth/login", authLimiter, async (req, res) => {
       return res.status(401).json({ error: "E-posta veya şifre hatalı." });
     }
 
+    // Misafir olarak üretilen başlıklar mevcut hesaba taşınır
+    await mergeGuestInto(await guestIdFromRequest(req), user.id);
+
     const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, {
       expiresIn: "365d",
     });
@@ -290,21 +397,29 @@ app.post("/api/auth/social-login", authLimiter, async (req, res) => {
     );
 
     let user = userResult.rows[0];
+    const guestId = await guestIdFromRequest(req);
 
-    // Kayıtlı değilse otomatik oluştur
+    // Kayıtlı değilse otomatik oluştur (misafir olarak deniyorsa misafir hesabını dönüştür)
     if (!user) {
-      console.log("[SocialLogin] Yeni profil oluşturuluyor:", email);
       const randomPassword = crypto.randomUUID();
       const hashedPassword = await bcrypt.hash(randomPassword, 10);
-      const insertResult = await pool.query(
-        `INSERT INTO profiles (email, password_hash, credits, created_at)
-         VALUES ($1, $2, 5, NOW())
-         RETURNING id, email`,
-        [email, hashedPassword]
-      );
-      user = insertResult.rows[0];
+      if (guestId) {
+        user = await convertGuest(guestId, { email, passwordHash: hashedPassword });
+        if (user) console.log("[SocialLogin] Misafir hesabı gerçek hesaba çevrildi:", email, user.id);
+      }
+      if (!user) {
+        console.log("[SocialLogin] Yeni profil oluşturuluyor:", email);
+        const insertResult = await pool.query(
+          `INSERT INTO profiles (email, password_hash, credits, created_at)
+           VALUES ($1, $2, $3, NOW())
+           RETURNING id, email`,
+          [email, hashedPassword, SIGNUP_CREDITS]
+        );
+        user = insertResult.rows[0];
+      }
     } else {
       console.log("[SocialLogin] Mevcut kullanıcı ile giriş yapıldı:", email, user.id);
+      await mergeGuestInto(guestId, user.id);
     }
 
     if (typeof social === "object" && social.appleSubject && social.needsLink) {
@@ -353,12 +468,14 @@ app.get("/api/auth/profile", authenticateToken, async (req, res) => {
   res.set("Pragma", "no-cache");
   try {
     const result = await pool.query(
-      "SELECT id, email, age_range, credits AS credits_remaining, is_premium FROM profiles WHERE id = $1",
+      "SELECT id, email, age_range, credits AS credits_remaining, is_premium, is_guest FROM profiles WHERE id = $1",
       [req.userId],
     );
     if (!result.rows[0]) {
       return res.status(404).json({ error: "Profil bulunamadı." });
     }
+    // Misafirin yer tutucu e-postası istemciye gösterilmez
+    if (result.rows[0].is_guest) result.rows[0].email = null;
     console.log("[Profile] Gönderiliyor:", JSON.stringify(result.rows[0]));
     res.json(result.rows[0]);
   } catch (err) {
@@ -1126,6 +1243,14 @@ async function start() {
     console.warn(
       "[Server] UYARI: Veritabanına bağlanılamadı. Sunucu yine de başlatılıyor ancak auth istekleri başarısız olacak.",
     );
+  }
+
+  // Misafir modu bu sütuna bağlı (profil sorgusu onu okur); diğer migrasyonlardan bağımsız çalışsın
+  try {
+    await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS is_guest BOOLEAN NOT NULL DEFAULT false");
+    console.log("[DB] is_guest sütunu kontrol edildi/eklendi.");
+  } catch (guestMigErr) {
+    console.error("[DB] is_guest sütunu eklenemedi:", guestMigErr.message);
   }
 
   try {

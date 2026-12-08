@@ -33,6 +33,8 @@ interface AuthUser {
   id: string;
   email: string;
   is_premium: boolean;
+  /** Hesap açmadan deneyen kullanıcı ("önce dene"). Kayıt/giriş yapınca false olur. */
+  is_guest?: boolean;
 }
 
 interface AuthContextType {
@@ -41,6 +43,7 @@ interface AuthContextType {
   signInWithEmail: (email: string, password: string) => Promise<{ error: string | null }>;
   signUpWithEmail: (email: string, password: string, ageRange?: string | null) => Promise<{ error: string | null }>;
   signInWithSocial: (provider: 'google' | 'apple', idToken?: string, email?: string) => Promise<{ error: string | null }>;
+  startGuest: () => Promise<{ error: string | null }>;
   signOut: () => void;
   refreshPremiumStatus: () => Promise<void>;
   setPremiumStatus: (isPremium: boolean) => void;
@@ -67,7 +70,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         try {
           const profile: any = await api.getProfile();
-          setUser({ ...savedUser, is_premium: !!profile?.is_premium });
+          setUser({ ...savedUser, is_premium: !!profile?.is_premium, is_guest: !!profile?.is_guest });
         } catch (err: any) {
           if (err?.status === 401 || err?.status === 403) {
             // Token süresi dolmuş/geçersiz — oturumu temizle, giriş ekranına düşsün
@@ -79,6 +82,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setUser(savedUser);
         }
 
+        // Misafirler satın alma yapamaz; RevenueCat'te anonim kalırlar
+        if (savedUser.is_guest) return;
         Purchases.logIn(String(savedUser.id)).catch((rcErr: unknown) => {
           console.error(
             '[RevenueCat] logIn hatası:',
@@ -271,6 +276,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const startGuest = async () => {
+    try {
+      setLoading(true);
+      const result = await api.startGuest();
+      if (result?.user?.id && result?.token) {
+        const nextUser: AuthUser = { id: String(result.user.id), email: '', is_premium: false, is_guest: true };
+        setToken(result.token);
+        setUser(nextUser);
+        await persistSession(result.token, nextUser);
+        return { error: null };
+      }
+      return { error: i18next.t('guest.startFailed') };
+    } catch (err: unknown) {
+      console.error('[Guest] Misafir oturumu başlatılamadı:', err);
+      return { error: err instanceof Error ? err.message : i18next.t('guest.startFailed') };
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const signOut = () => {
     setToken(null);
     setUser(null);
@@ -327,6 +352,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         signInWithEmail,
         signUpWithEmail,
         signInWithSocial,
+        startGuest,
         signOut,
         refreshPremiumStatus,
         setPremiumStatus,

@@ -81,7 +81,7 @@ function findMonthlySubscription(packages: PurchasesPackage[]): PurchasesPackage
 export default function PaywallScreen() {
   const { t } = useTranslation();
   const posthog = usePostHog();
-  const { setPremiumStatus } = useAuth();
+  const { user, setPremiumStatus } = useAuth();
   const [subscriptionPkg, setSubscriptionPkg] = useState<PurchasesPackage | null>(null);
   const [creditPkgs, setCreditPkgs] = useState<PurchasesPackage[]>([]);
   const [creditsRemaining, setCreditsRemaining] = useState<number | null>(null);
@@ -258,6 +258,42 @@ export default function PaywallScreen() {
 
   const subscriptionPriceLabel = subscriptionPkg?.product?.priceString ?? null;
   const subscriptionUnavailable = !loadingOfferings && !subscriptionPriceLabel;
+
+  // Satın almalar ve krediler hesaba bağlıdır: misafir önce ücretsiz hesap oluşturur (+3 kredi hediye)
+  if (user?.is_guest) {
+    return (
+      <View style={styles.container}>
+        <AmbientGlow />
+        <Stack.Screen options={{ headerShown: false }} />
+        <SafeAreaView style={styles.safeArea}>
+          <View style={styles.header}>
+            <TouchableOpacity onPress={() => router.back()} style={styles.headerBtn}>
+              <Ionicons name="close" size={24} color={Luxe.textMain} />
+            </TouchableOpacity>
+          </View>
+          <Animated.View entering={FadeInDown.duration(400)} style={styles.guestGate}>
+            <View style={styles.guestIcon}>
+              <Ionicons name="gift" size={34} color={Luxe.accent} />
+            </View>
+            <Text style={styles.guestTitle}>{t("guest.gateTitle")}</Text>
+            <Text style={styles.guestBody}>{t("guest.gateBody")}</Text>
+            <HapticButton
+              style={styles.guestPrimary}
+              onPress={() => {
+                logAppEvent("guest_signup_prompt_tapped", { source: "paywall" });
+                router.push("/(auth)/register");
+              }}
+            >
+              <Text style={styles.guestPrimaryText}>{t("guest.createAccount")}</Text>
+            </HapticButton>
+            <HapticButton style={styles.guestSecondary} onPress={() => router.push("/(auth)/login")}>
+              <Text style={styles.guestSecondaryText}>{t("guest.haveAccount")}</Text>
+            </HapticButton>
+          </Animated.View>
+        </SafeAreaView>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -438,6 +474,57 @@ export default function PaywallScreen() {
 }
 
 const styles = StyleSheet.create({
+  guestGate: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 32,
+    gap: 14,
+    marginTop: -60,
+  },
+  guestIcon: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(52, 199, 89, 0.1)",
+    marginBottom: 6,
+  },
+  guestTitle: {
+    fontSize: 24,
+    fontWeight: "800",
+    color: Luxe.textMain,
+    textAlign: "center",
+  },
+  guestBody: {
+    fontSize: 15,
+    lineHeight: 22,
+    color: Luxe.textMuted,
+    textAlign: "center",
+    marginBottom: 10,
+  },
+  guestPrimary: {
+    alignSelf: "stretch",
+    height: 54,
+    borderRadius: 16,
+    backgroundColor: Luxe.accent,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  guestPrimaryText: {
+    fontSize: 16,
+    fontWeight: "800",
+    color: "#fff",
+  },
+  guestSecondary: {
+    paddingVertical: 10,
+  },
+  guestSecondaryText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: Luxe.textMuted,
+  },
   container: {
     flex: 1,
     backgroundColor: Luxe.bg,

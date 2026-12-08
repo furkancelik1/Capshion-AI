@@ -226,7 +226,9 @@ async function requestMultipart<T>(endpoint: string, formData: FormData): Promis
   }
 }
 
-let _pendingProfilePromise: Promise<{ id: string; email: string; age_range: string | null; credits_remaining: number; is_premium: boolean }> | null = null;
+type ProfileResponse = { id: string; email: string | null; age_range: string | null; credits_remaining: number; is_premium: boolean; is_guest?: boolean };
+
+let _pendingProfilePromise: Promise<ProfileResponse> | null = null;
 
 export const api = {
   register: (email: string, password: string, ageRange?: string | null) =>
@@ -247,9 +249,15 @@ export const api = {
       body: JSON.stringify({ provider, idToken, email }),
     }),
 
+  // "Önce dene": hesap açmadan ücretsiz denemek için misafir oturumu
+  startGuest: () =>
+    request<{ user: { id: string; email: null; is_guest: true }; token: string }>('/auth/guest', {
+      method: 'POST',
+    }),
+
   getProfile: () => {
     if (_pendingProfilePromise) return _pendingProfilePromise;
-    _pendingProfilePromise = request<{ id: string; email: string; age_range: string | null; credits_remaining: number; is_premium: boolean }>(
+    _pendingProfilePromise = request<ProfileResponse>(
       '/auth/profile',
     ).finally(() => {
       setTimeout(() => {

@@ -120,9 +120,11 @@ function RootLayoutNav() {
     const inAuthGroup =
       segments[0] === "(auth)" || (segments[0] as string) === "(public)";
 
+    // Oturumu olmayan kullanıcı önce tanıtımı görür; oradan hesap açmadan denemeye başlayabilir.
+    // Misafirler giriş/kayıt ekranlarına girebilir (hesap oluşturmak için), gerçek hesaplar giremez.
     if (!user && !inAuthGroup) {
-      router.replace("/(auth)/login");
-    } else if (user && inAuthGroup) {
+      router.replace("/(public)/onboarding");
+    } else if (user && !user.is_guest && inAuthGroup) {
       router.replace("/(tabs)");
     }
   }, [splashDone, user, loading, segments, i18nReady]);

@@ -1,4 +1,6 @@
-import { Dimensions, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { ActivityIndicator, Alert, Dimensions, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, Stack } from "expo-router";
 import Animated, {
   useAnimatedScrollHandler,
@@ -14,6 +16,8 @@ import AmbientGlow from "@/components/AmbientGlow";
 import GlassPanel from "@/components/GlassPanel";
 import HapticButton from "@/components/HapticButton";
 import { useTranslation } from "react-i18next";
+import { useAuth } from "@/hooks/useAuth";
+import { logAppEvent } from "@/utils/analytics";
 
 const { height, width } = Dimensions.get("window");
 
@@ -106,7 +110,24 @@ function Section({
 
 export default function OnboardingScreen() {
   const { t } = useTranslation();
+  const { startGuest } = useAuth();
+  const insets = useSafeAreaInsets();
+  const [starting, setStarting] = useState(false);
   const scrollY = useSharedValue(0);
+
+  // Hesap istemeden misafir olarak başlat; kayıt, kullanıcı değeri gördükten sonra istenir
+  const handleStart = async () => {
+    if (starting) return;
+    setStarting(true);
+    const { error } = await startGuest();
+    setStarting(false);
+    if (error) {
+      Alert.alert(t("home.alertError"), error);
+      return;
+    }
+    logAppEvent("guest_started");
+    router.replace("/(tabs)");
+  };
 
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: (event) => {
@@ -147,15 +168,32 @@ export default function OnboardingScreen() {
               </Text>
               <HapticButton
                 style={styles.startButton}
-                onPress={() => router.push("/(auth)/login")}
+                onPress={handleStart}
                 activeOpacity={0.85}
+                disabled={starting}
               >
-                <Text style={styles.startButtonText}>{t("onboarding.start")}</Text>
+                {starting ? (
+                  <ActivityIndicator color="#fff" size="small" />
+                ) : (
+                  <Text style={styles.startButtonText}>{t("onboarding.start")}</Text>
+                )}
+              </HapticButton>
+              <Text style={styles.noSignupNote}>{t("guest.noSignupNote")}</Text>
+              <HapticButton onPress={() => router.push("/(auth)/login")}>
+                <Text style={styles.loginLink}>{t("guest.haveAccount")}</Text>
               </HapticButton>
             </GlassPanel>
           </Animated.View>
         </View>
       </Animated.ScrollView>
+
+      {/* Geri dönen kullanıcılar sayfaları kaydırmadan giriş yapabilsin */}
+      <HapticButton
+        style={[styles.topLogin, { top: insets.top + 12 }]}
+        onPress={() => router.push("/(auth)/login")}
+      >
+        <Text style={styles.topLoginText}>{t("auth.signIn")}</Text>
+      </HapticButton>
 
       <View style={styles.dots}>
         {[0, 1, 2].map((i) => (
@@ -248,6 +286,32 @@ const styles = StyleSheet.create({
     color: "#fff",
     letterSpacing: 1.5,
     textTransform: "uppercase",
+  },
+  noSignupNote: {
+    fontSize: 12,
+    fontWeight: "500",
+    color: GlassTheme.textMuted,
+    textAlign: "center",
+  },
+  loginLink: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: GlassTheme.neonPlatinum,
+    paddingVertical: 6,
+  },
+  topLogin: {
+    position: "absolute",
+    right: 20,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: GlassTheme.border,
+  },
+  topLoginText: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: GlassTheme.textMain,
   },
   dots: {
     position: "absolute",

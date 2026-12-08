@@ -4,6 +4,7 @@ import FeedbackModal from "@/components/FeedbackModal";
 import { LogOutIcon } from "@/components/GlassIcons";
 import GlassPanel from "@/components/GlassPanel";
 import HapticButton from "@/components/HapticButton";
+import { logAppEvent } from "@/utils/analytics";
 import PremiumBadge from "@/components/PremiumBadge";
 import { GlassTheme } from "@/constants/LiquidGlass";
 import { useToast } from "@/context/ToastContext";
@@ -30,7 +31,7 @@ import {
 import Purchases, { PRODUCT_CATEGORY } from "react-native-purchases";
 
 interface UserProfile {
-  email: string;
+  email: string | null;
   credits_remaining: number;
   age_range: string | null;
   is_premium: boolean;
@@ -195,7 +196,8 @@ export default function ProfileScreen() {
   };
 
   const handleSignOut = () => {
-    Alert.alert(t("profile.signOut"), t("profile.signOutConfirm"), [
+    // Misafir çıkış yaparsa ürettiği başlıklara bir daha ulaşamaz; bunu açıkça söyle
+    Alert.alert(t("profile.signOut"), user?.is_guest ? t("guest.signOutConfirm") : t("profile.signOutConfirm"), [
       { text: t("common.cancel"), style: "cancel" },
       { text: t("common.yes"), style: "destructive", onPress: signOut },
     ]);
@@ -298,7 +300,21 @@ export default function ProfileScreen() {
               </Text>
             </View>
           </View>
-          <Text style={styles.emailText}>{profile?.email || user?.email}</Text>
+          <Text style={styles.emailText}>
+            {user?.is_guest ? t("guest.guestLabel") : profile?.email || user?.email}
+          </Text>
+          {user?.is_guest && (
+            <HapticButton
+              style={styles.guestCreateBtn}
+              onPress={() => {
+                logAppEvent("guest_signup_prompt_tapped", { source: "profile" });
+                router.push("/(auth)/register");
+              }}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.guestCreateText}>{t("guest.createAccountBonus")}</Text>
+            </HapticButton>
+          )}
           <View style={styles.badgeWrap}>
             <PremiumBadge isPremium={isUserPremium} />
           </View>
@@ -583,6 +599,18 @@ const styles = StyleSheet.create({
     color: GlassTheme.textMain,
     fontSize: 28,
     fontWeight: "700",
+  },
+  guestCreateBtn: {
+    marginTop: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 18,
+    borderRadius: 999,
+    backgroundColor: GlassTheme.primary,
+  },
+  guestCreateText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#fff",
   },
   emailText: {
     fontSize: 16,

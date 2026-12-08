@@ -23,12 +23,13 @@ import AgeRangeSelector from '@/components/AgeRangeSelector';
 import AmbientGlow from '@/components/AmbientGlow';
 import GlassPanel from '@/components/GlassPanel';
 import HapticButton from '@/components/HapticButton';
+import GuestAuthFooter from '@/components/GuestAuthFooter';
 import { GlassTheme } from '@/constants/LiquidGlass';
 import { api } from '@/services/api';
 
 export default function RegisterScreen() {
   const { t } = useTranslation();
-  const { signInWithEmail, signUpWithEmail, signInWithSocial } = useAuth();
+  const { user, signInWithEmail, signUpWithEmail, signInWithSocial } = useAuth();
   const { showToast } = useToast();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -184,7 +185,7 @@ export default function RegisterScreen() {
           />
           <Text style={styles.brand}>CAPSHION</Text>
           <Text style={styles.title}>{t('auth.createAccount')}</Text>
-          <Text style={styles.subtitle}>{t('auth.subtitle')}</Text>
+          <Text style={styles.subtitle}>{user?.is_guest ? t('guest.registerSubtitle') : t('auth.subtitle')}</Text>
         </View>
 
         <GlassPanel style={styles.formWrap}>
@@ -325,6 +326,7 @@ export default function RegisterScreen() {
             <Text style={styles.footerLink}>{t('auth.signIn')}</Text>
           </HapticButton>
         </View>
+        <GuestAuthFooter />
       </ScrollView>
     </KeyboardAvoidingView>
   );

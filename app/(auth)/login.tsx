@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import AmbientGlow from '@/components/AmbientGlow';
 import GlassPanel from '@/components/GlassPanel';
 import HapticButton from '@/components/HapticButton';
+import GuestAuthFooter from '@/components/GuestAuthFooter';
 import { GlassTheme } from '@/constants/LiquidGlass';
 import { useToast } from '@/context/ToastContext';
 import { useAuth } from '@/hooks/useAuth';
@@ -282,6 +283,7 @@ export default function LoginScreen() {
             <Text style={styles.footerLink}>{t('auth.signUp')}</Text>
           </HapticButton>
         </View>
+        <GuestAuthFooter />
       </ScrollView>
     </KeyboardAvoidingView>
   );

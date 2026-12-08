@@ -1,4 +1,5 @@
 import TypeWriterText from "@/components/TypeWriterText";
+import GuestSaveBanner from "@/components/GuestSaveBanner";
 import { recordPositiveAction } from "@/utils/reviewPrompt";
 import GlassSkeleton from "@/components/GlassSkeleton";
 import HapticButton from "@/components/HapticButton";
@@ -505,6 +506,7 @@ export default function CaptionDetailScreen() {
         decelerationRate={0.99}
         bounces={true}
       >
+        <GuestSaveBanner source="caption_result" />
         {!isPerImage && (
           <Reanimated.View
             entering={FadeInUp.springify().damping(14)}

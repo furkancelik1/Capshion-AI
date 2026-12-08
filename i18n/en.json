@@ -369,7 +369,7 @@
     "p3Sub": "Cool, funny, minimal or professional — choose the tone that fits your brand and style.",
     "readyTitle": "YOU'RE READY!",
     "readySub": "Ready to step into the world of AI-powered captions?",
-    "start": "SIGN IN / GET STARTED"
+    "start": "TRY IT NOW"
   },
   "errors": {
     "imageUpload": "Couldn't upload the image, please select it again.",
@@ -386,5 +386,22 @@
     "channelName": "Capshion Notifications",
     "reminderTitle": "What will you post today? 📸",
     "reminderBody": "Time to create trending captions for your new photos!"
+  },
+  "guest": {
+    "startFailed": "Couldn't start right now. Check your connection and try again.",
+    "noSignupNote": "No sign-up needed. Try it now.",
+    "haveAccount": "I already have an account · Sign in",
+    "tryWithoutAccount": "Try without an account",
+    "notNow": "Not now",
+    "registerSubtitle": "Create a free account to save your captions and get 3 bonus credits.",
+    "gateTitle": "Create your free account first",
+    "gateBody": "Credits and Pro are tied to your account, so you keep them even if you switch phones. New accounts get 3 bonus credits.",
+    "createAccount": "Create free account",
+    "createAccountBonus": "Create account · +3 credits",
+    "guestLabel": "Guest",
+    "signOutConfirm": "Captions you created as a guest will be deleted. You can create a free account first to keep them. Sign out anyway?",
+    "saveTitle": "Don't lose your captions",
+    "saveBody": "Create a free account and get 3 bonus credits.",
+    "saveCta": "Save"
   }
 }
