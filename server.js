@@ -189,21 +189,45 @@ async function convertGuest(guestId, { email, passwordHash, ageRange }) {
   return r.rows[0] || null;
 }
 
-/** Misafirin ürettiği başlıkları mevcut hesaba taşır ve misafir hesabı siler. Hata girişi engellemez. */
+/**
+ * Misafirin verisini mevcut hesaba taşır ve misafir hesabı siler. Hata girişi engellemez.
+ * Taşınanlar: başlıklar, Hook Lab oturumları, satın alma kayıtları (aynı işlem tekrar
+ * kullanılamasın diye) ve ücretsiz misafir kredisinin üstündeki krediler (satın alınan /
+ * reklamla kazanılan). Ücretsiz 2 kredi taşınmaz; böylece misafir açıp birleştirerek kredi biriktirilemez.
+ */
 async function mergeGuestInto(guestId, userId) {
   if (!guestId || String(guestId) === String(userId)) return;
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
+    const guestRow = await client.query(
+      "SELECT credits, is_premium FROM profiles WHERE id = $1 AND is_guest = true FOR UPDATE",
+      [guestId],
+    );
+    if (!guestRow.rowCount) {
+      await client.query("ROLLBACK");
+      return;
+    }
+    const { credits: guestCredits, is_premium: guestPremium } = guestRow.rows[0];
+    const surplus = Math.max((guestCredits || 0) - GUEST_CREDITS, 0);
+    await client.query(
+      "UPDATE profiles SET credits = credits + $2, is_premium = (is_premium OR $3) WHERE id = $1",
+      [userId, surplus, !!guestPremium],
+    );
+
     await client.query("UPDATE generated_captions SET user_id = $2 WHERE user_id = $1", [guestId, userId]);
-    await client.query("SAVEPOINT hook_lab");
-    try {
-      await client.query("UPDATE hook_lab_sessions SET user_id = $2 WHERE user_id = $1", [guestId, userId]);
-    } catch (e) {
-      await client.query("ROLLBACK TO SAVEPOINT hook_lab");
-      console.warn("[Guest] hook_lab_sessions taşınamadı:", e.message);
+    // Bu tablolar her ortamda olmayabilir; biri yoksa diğerleri yine taşınsın
+    for (const table of ["hook_lab_sessions", "credit_grants", "ad_rewards"]) {
+      await client.query(`SAVEPOINT mv_${table}`);
+      try {
+        await client.query(`UPDATE ${table} SET user_id = $2 WHERE user_id = $1`, [guestId, userId]);
+      } catch (e) {
+        await client.query(`ROLLBACK TO SAVEPOINT mv_${table}`);
+        console.warn(`[Guest] ${table} taşınamadı:`, e.message);
+      }
     }
     await client.query("DELETE FROM profiles WHERE id = $1 AND is_guest = true", [guestId]);
+    if (surplus) console.log("[Guest] Taşınan kredi:", surplus);
     await client.query("COMMIT");
     console.log("[Guest] Misafir hesabı mevcut hesaba taşındı:", guestId, "→", userId);
   } catch (err) {

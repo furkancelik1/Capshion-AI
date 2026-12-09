@@ -239,6 +239,12 @@ export default function ProfileScreen() {
 
   // Google Play Satın Alma Tetikleyicisi
   const handlePurchase = async (pack: any) => {
+    // Misafir önce hesap oluşturur: satın alınan krediler kalıcı bir hesaba bağlansın
+    if (user?.is_guest) {
+      logAppEvent("guest_signup_prompt_tapped", { source: "profile_credit_pack" });
+      router.push("/paywall");
+      return;
+    }
     try {
       // 1. Google Play penceresini açar ve ödemeyi bekler
       const { customerInfo } = await Purchases.purchasePackage(pack);
@@ -300,7 +306,8 @@ export default function ProfileScreen() {
               </Text>
             </View>
           </View>
-          <Text style={styles.emailText}>
+          {/* textTransform:uppercase Türkçe "i"yi "I" yapar; misafir etiketi çeviride zaten büyük harf */}
+          <Text style={[styles.emailText, user?.is_guest && { textTransform: "none" }]}>
             {user?.is_guest ? t("guest.guestLabel") : profile?.email || user?.email}
           </Text>
           {user?.is_guest && (
