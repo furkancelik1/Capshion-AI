@@ -107,11 +107,14 @@ export default function ProfileScreen() {
   const [isPremium, setIsPremium] = useState(false);
   const [rcPackages, setRcPackages] = useState<any[]>([]);
   const [rcLoaded, setRcLoaded] = useState(false);
+  // Satın alma sürerken tekrar basılmasın (aynı anda birden fazla StoreKit isteği takılmaya yol açıyordu)
+  const [purchasingId, setPurchasingId] = useState<string | null>(null);
 
   // Backend (is_premium) veya RevenueCat entitlement'ından biri premium diyorsa premium say.
   const isUserPremium = isPremium || !!profile?.is_premium;
 
-  useEffect(() => {
+  // Fiyatlar her odaklanışta yenilenir: ilk açılışta kalan eski (ör. sandbox/dolar) fiyatlar ekranda takılı kalmasın
+  useFocusEffect(useCallback(() => {
     let mounted = true;
     const initRevenueCat = async () => {
       try {
@@ -144,7 +147,7 @@ export default function ProfileScreen() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, []));
 
   const fetchProfile = useCallback(async (opts?: { silent?: boolean }) => {
     try {
@@ -245,6 +248,8 @@ export default function ProfileScreen() {
       router.push("/paywall");
       return;
     }
+    if (purchasingId) return;
+    setPurchasingId(pack.identifier);
     try {
       // 1. Google Play penceresini açar ve ödemeyi bekler
       const { customerInfo } = await Purchases.purchasePackage(pack);
@@ -282,6 +287,8 @@ export default function ProfileScreen() {
       if (!e.userCancelled) {
         Alert.alert(t("profile.purchaseErrorTitle"), e.message);
       }
+    } finally {
+      setPurchasingId(null);
     }
   };
 
@@ -436,6 +443,7 @@ export default function ProfileScreen() {
                     isPopular && styles.packageCardPopular,
                   ]}
                   onPress={() => handlePurchase(pkg)}
+                  disabled={!!purchasingId}
                 >
                   <Text style={styles.packageCredits}>{credits || "💎"}</Text>
                   <Text style={styles.packageLabel}>
@@ -444,9 +452,13 @@ export default function ProfileScreen() {
                   <View style={styles.packageDivider} />
 
                   {/* Google Play'den dönen yerel fiyatı doğrudan buraya basıyoruz */}
-                  <Text style={styles.packagePrice}>
-                    {pkg.product.priceString}
-                  </Text>
+                  {purchasingId === pkg.identifier ? (
+                    <ActivityIndicator color={GlassTheme.primary} style={{ marginTop: 4 }} />
+                  ) : (
+                    <Text style={styles.packagePrice}>
+                      {pkg.product.priceString}
+                    </Text>
+                  )}
                 </HapticButton>
               );
             })
