@@ -11,7 +11,11 @@ import { Image as ExpoImage } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { getCachedImageUris, getToken, api } from "../../services/api";
+import { getCachedImageUris, getToken, api, ApiError, RefineAction } from "../../services/api";
+import OutOfCreditsModal from "@/components/OutOfCreditsModal";
+import { describeWatchOutcome, useRewardedCredits } from "@/hooks/useRewardedCredits";
+import { sharePhotoWithCaption } from "@/utils/sharePhoto";
+import { logAppEvent } from "@/utils/analytics";
 
 // /uploads/ yolu sunucuda yetki istiyor; yerel dosya (file://, ph://) için başlık gerekmez
 function imageSource(uri?: string | null) {
@@ -30,7 +34,6 @@ import {
   Dimensions,
   InteractionManager,
   Linking,
-  Modal,
   Pressable,
   ScrollView,
   Share,
@@ -49,6 +52,8 @@ import Reanimated, {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 interface CaptionItem {
+  id?: string;
+  is_favorite?: boolean;
   text?: string;
   hashtags?: string[];
   image_index?: number;
@@ -130,18 +135,30 @@ function PerImageCard({
   );
 }
 
+const REFINE_ACTIONS: { action: RefineAction; icon: keyof typeof Ionicons.glyphMap }[] = [
+  { action: "shorter", icon: "contract-outline" },
+  { action: "funnier", icon: "happy-outline" },
+  { action: "rewrite", icon: "refresh-outline" },
+];
+
 function GlassCard({
   caption,
   index,
   onCopy,
   copiedIndex,
   t,
+  onRefine,
+  onFavorite,
+  refining,
 }: {
   caption: CaptionItem;
   index: number;
   onCopy: (text: string, index: number) => void;
   copiedIndex: number | null;
   t: (key: string) => string;
+  onRefine?: (index: number, action: RefineAction) => void;
+  onFavorite?: (index: number) => void;
+  refining?: RefineAction | null;
 }) {
   const scale = useSharedValue(1);
 
@@ -171,9 +188,29 @@ function GlassCard({
             style={styles.cardBlur}
           >
             <View style={styles.cardInner}>
-              <Text style={styles.cardLabel}>{t("common.alternative")} {index + 1}</Text>
+              <View style={styles.cardTopRow}>
+                <Text style={[styles.cardLabel, { marginBottom: 0 }]}>{t("common.alternative")} {index + 1}</Text>
+                {onFavorite && caption.id && (
+                  <TouchableOpacity
+                    onPress={() => onFavorite(index)}
+                    hitSlop={10}
+                    style={styles.favBtn}
+                    accessibilityRole="button"
+                    accessibilityLabel={caption.is_favorite ? t("refine.unfavorite") : t("refine.favorite")}
+                    accessibilityState={{ selected: !!caption.is_favorite }}
+                  >
+                    <Ionicons
+                      name={caption.is_favorite ? "star" : "star-outline"}
+                      size={22}
+                      color={caption.is_favorite ? "#FFB300" : GlassTheme.textMuted}
+                    />
+                  </TouchableOpacity>
+                )}
+              </View>
 
-              <TypeWriterText text={caption.text ?? ''} delay={(index + 1) * 150 + 200} />
+              <View style={refining ? { opacity: 0.35 } : undefined}>
+                <TypeWriterText key={caption.text} text={caption.text ?? ''} delay={(index + 1) * 150 + 200} />
+              </View>
 
               {(caption.hashtags ?? []).length > 0 && (
                 <View style={styles.hashtagRow}>
@@ -181,6 +218,27 @@ function GlassCard({
                     <View key={tagIndex} style={styles.hashtag}>
                       <Text style={styles.hashtagText}>{tag}</Text>
                     </View>
+                  ))}
+                </View>
+              )}
+
+              {onRefine && caption.id && (
+                <View style={styles.refineRow}>
+                  {REFINE_ACTIONS.map(({ action, icon }) => (
+                    <TouchableOpacity
+                      key={action}
+                      style={styles.refineChip}
+                      onPress={() => onRefine(index, action)}
+                      disabled={!!refining}
+                      accessibilityRole="button"
+                    >
+                      {refining === action ? (
+                        <ActivityIndicator size="small" color={GlassTheme.primary} />
+                      ) : (
+                        <Ionicons name={icon} size={14} color={GlassTheme.primary} />
+                      )}
+                      <Text style={styles.refineChipText}>{t(`refine.${action}`)}</Text>
+                    </TouchableOpacity>
                   ))}
                 </View>
               )}
@@ -261,6 +319,10 @@ export default function CaptionDetailScreen() {
   const [showCreditModal, setShowCreditModal] = useState(false);
 
   const { showToast } = useToast();
+  const rewarded = useRewardedCredits();
+  const [refining, setRefining] = useState<{ index: number; action: RefineAction } | null>(null);
+  // Paylaş/Instagram butonları kullanıcının en son etkileştiği başlığı kullanır (önceden hep ilki)
+  const [activeIndex, setActiveIndex] = useState(0);
 
   const parseCaptionRows = (rows: any[]): CaptionItem[] => {
     return rows
@@ -296,12 +358,34 @@ export default function CaptionDetailScreen() {
         }
       }
 
-      return { text, hashtags };
+      return { id: row.id, is_favorite: !!row.is_favorite, text, hashtags };
     })
     .filter((item) => item.text.trim().length > 0);
   };
 
   const fetchInProgressRef = useRef(false);
+
+  // Üretimden hemen gelinen ekranda başlıkların veritabanı kimlikleri yok; favori ve
+  // iyileştirme için bir kez sessizce çekip eşleştir (aynı sıra, aynı metin)
+  useEffect(() => {
+    if (!inlineData || !id) return;
+    let cancelled = false;
+    api.getCaptionByPostId(id)
+      .then((rows) => {
+        if (cancelled || !rows?.length) return;
+        const parsed = parseCaptionRows(rows as any[]);
+        setCaptions((prev) =>
+          prev.map((c, i) => {
+            const match = parsed.find((p) => p.text === c.text) ?? parsed[i];
+            return match ? { ...c, id: match.id, is_favorite: match.is_favorite } : c;
+          }),
+        );
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [id, inlineData]);
 
   useFocusEffect(
     useCallback(() => {
@@ -373,6 +457,67 @@ export default function CaptionDetailScreen() {
     [showToast],
   );
 
+  const handleRefine = useCallback(async (index: number, action: RefineAction) => {
+    const target = captions[index];
+    if (!target?.id || refining) return;
+    setActiveIndex(index);
+    setRefining({ index, action });
+    try {
+      const res = await api.refineCaption(target.id, action);
+      setCaptions((prev) => prev.map((c, i) => (i === index ? { ...c, text: res.caption.caption_text } : c)));
+      setCreditsRemaining(res.credits_remaining);
+      logAppEvent("caption_refined", { action, charged: res.charged });
+      if (res.charged) {
+        showToast(t("refine.chargedToast"), "info");
+      } else if (res.free_refines_left === 0) {
+        showToast(t("refine.lastFreeToast"), "info");
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "";
+      if (err instanceof ApiError && err.status === 403 && /kredi|credit/i.test(msg)) {
+        setShowCreditModal(true);
+      } else {
+        Alert.alert(t("home.alertError"), msg || t("errors.generic"));
+      }
+    } finally {
+      setRefining(null);
+    }
+  }, [captions, refining, showToast, t]);
+
+  const handleFavorite = useCallback(async (index: number) => {
+    const target = captions[index];
+    if (!target?.id) return;
+    const next = !target.is_favorite;
+    setCaptions((prev) => prev.map((c, i) => (i === index ? { ...c, is_favorite: next } : c)));
+    try {
+      await api.setCaptionFavorite(target.id, next);
+      if (next) {
+        showToast(t("refine.favoritedToast"), "success");
+        void recordPositiveAction("caption_favorite");
+      }
+    } catch {
+      setCaptions((prev) => prev.map((c, i) => (i === index ? { ...c, is_favorite: !next } : c)));
+      Alert.alert(t("home.alertError"), t("errors.generic"));
+    }
+  }, [captions, showToast, t]);
+
+  const handleWatchAd = async () => {
+    const outcome = await rewarded.watch("refine_out_of_credits");
+    const { message, type } = describeWatchOutcome(t, outcome, rewarded.rewardCredits);
+    if (outcome.kind === "granted") {
+      setCreditsRemaining(outcome.credits);
+      setShowCreditModal(false);
+    } else if (outcome.kind === "pending") {
+      setShowCreditModal(false);
+    }
+    showToast(message, type);
+  };
+
+  useEffect(() => {
+    if (showCreditModal) rewarded.refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showCreditModal]);
+
   const handleShare = useCallback(async (textToShare: string) => {
     if (!textToShare) {
       Alert.alert(t("common.error"), t("common.alertShareError"));
@@ -388,6 +533,18 @@ export default function CaptionDetailScreen() {
 
   const handleInstagram = useCallback(async (textToShare: string) => {
     if (!textToShare) return;
+    // Önce fotoğrafı paylaşım ekranıyla aç (kullanıcı Instagram'ı seçer), başlık panoda bekler
+    try {
+      const shareImage = imageUrls[0] || localData?.[0]?.image_url;
+      if (await sharePhotoWithCaption(shareImage, textToShare)) {
+        showToast(t("refine.captionCopiedForShare"), "success");
+        void recordPositiveAction("caption_share");
+        logAppEvent("caption_photo_shared");
+        return;
+      }
+    } catch (e) {
+      console.warn("[Share] Fotoğraf paylaşılamadı, Instagram'a düşülüyor:", e);
+    }
     await Clipboard.setStringAsync(textToShare);
     Alert.alert(
       t("common.copiedTitle"),
@@ -414,7 +571,7 @@ export default function CaptionDetailScreen() {
         },
       ],
     );
-  }, [t]);
+  }, [t, imageUrls, localData, showToast]);
 
   // Kredi satın almak için RevenueCat paywall'a yönlendirme
   const goToPaywall = () => {
@@ -591,9 +748,15 @@ export default function CaptionDetailScreen() {
                   key={index}
                   caption={caption}
                   index={index}
-                  onCopy={handleCopy}
+                  onCopy={(text, i) => {
+                    setActiveIndex(i);
+                    handleCopy(text, i);
+                  }}
                   copiedIndex={copiedIndex}
                   t={t}
+                  onRefine={handleRefine}
+                  onFavorite={handleFavorite}
+                  refining={refining?.index === index ? refining.action : null}
                 />
               );
             })}
@@ -603,7 +766,7 @@ export default function CaptionDetailScreen() {
         <Reanimated.View style={styles.shareRow} entering={FadeInUp.delay(captions.length * 150 + 400).springify().damping(14)}>
           <HapticButton
             style={[styles.shareButton, styles.shareButtonHalf]}
-            onPress={() => handleInstagram(captions[0]?.text ?? '')}
+            onPress={() => handleInstagram(captions[activeIndex]?.text ?? captions[0]?.text ?? '')}
             activeOpacity={0.85}
           >
             <LinearGradient
@@ -619,7 +782,7 @@ export default function CaptionDetailScreen() {
 
           <HapticButton
             style={[styles.shareButton, styles.shareButtonHalf]}
-            onPress={() => handleShare(captions[0]?.text ?? '')}
+            onPress={() => handleShare(captions[activeIndex]?.text ?? captions[0]?.text ?? '')}
             activeOpacity={0.85}
           >
             <LinearGradient
@@ -637,49 +800,16 @@ export default function CaptionDetailScreen() {
 
 
 
-      {/* "YAPAY ZEKA YAKITIN TÜKENDİ" LÜKS MODALI */}
-      <Modal visible={showCreditModal} transparent={true} animationType="fade">
-        <View style={styles.modalOverlay}>
-          <BlurView
-            intensity={30}
-            tint="systemThinMaterialLight"
-            style={StyleSheet.absoluteFill}
-          />
-
-          <View style={styles.creditModalCard}>
-            <View style={styles.creditIconWrapper}>
-              <Ionicons name="battery-dead" size={32} color="#34C759" />
-            </View>
-            <Text style={styles.creditModalTitle}>
-              {t("outOfCredits.title")}
-            </Text>
-            <Text style={styles.creditModalDesc}>
-              {t("outOfCredits.descriptionCaption")}
-            </Text>
-
-            <TouchableOpacity
-              style={styles.purchaseButton}
-              onPress={goToPaywall}
-            >
-              <LinearGradient
-                colors={[...GlassTheme.gradient]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={styles.purchaseGradient}
-              >
-                <Text style={styles.purchaseButtonText}>{t("outOfCredits.buyButton")}</Text>
-              </LinearGradient>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.laterButton}
-              onPress={() => setShowCreditModal(false)}
-            >
-              <Text style={styles.laterButtonText}>{t("outOfCredits.later")}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+      {/* Kredi bitti: satın al ya da reklam izleyip kredi kazan */}
+      <OutOfCreditsModal
+        visible={showCreditModal}
+        onClose={() => setShowCreditModal(false)}
+        onBuy={goToPaywall}
+        onWatchAd={rewarded.available ? handleWatchAd : undefined}
+        watchAdLoading={rewarded.watching}
+        adRemainingToday={rewarded.remainingToday}
+        adRewardCredits={rewarded.rewardCredits}
+      />
 
     </View>
   );
@@ -827,6 +957,40 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     color: GlassTheme.textMain,
     marginBottom: 16,
+  },
+  cardTopRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 10,
+  },
+  favBtn: {
+    width: 36,
+    height: 36,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  refineRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginBottom: 12,
+  },
+  refineChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    minHeight: 34,
+    paddingHorizontal: 11,
+    borderRadius: 999,
+    backgroundColor: "rgba(52,199,89,0.1)",
+    borderWidth: 1,
+    borderColor: "rgba(52,199,89,0.25)",
+  },
+  refineChipText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#1E7F3A",
   },
   hashtagRow: {
     flexDirection: "row",

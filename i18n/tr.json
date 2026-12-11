@@ -156,7 +156,10 @@
     "deleteTitle": "Kaydı Sil",
     "deleteMessage": "Bu kaydı silmek istediğinize emin misiniz?",
     "deleted": "Kayıt silindi",
-    "errorSession": "Oturum bulunamadı. Lütfen tekrar giriş yapın."
+    "errorSession": "Oturum bulunamadı. Lütfen tekrar giriş yapın.",
+    "filterAll": "Tümü",
+    "filterFavorites": "Favoriler",
+    "emptyFavorites": "Henüz favorin yok. Beğendiğin başlıkların yanındaki yıldıza dokun."
   },
   "tones": {
     "cool": {
@@ -402,5 +405,16 @@
     "saveTitle": "Başlıkların kaybolmasın",
     "saveBody": "Ücretsiz hesap oluştur, 3 kredi hediye.",
     "saveCta": "Kaydet"
+  },
+  "refine": {
+    "shorter": "Daha kısa",
+    "funnier": "Daha eğlenceli",
+    "rewrite": "Yeniden yaz",
+    "favorite": "Favorilere ekle",
+    "unfavorite": "Favorilerden çıkar",
+    "chargedToast": "Düzenleme için 1 kredi kullanıldı.",
+    "lastFreeToast": "Bu gönderi için ücretsiz düzenleme hakkın bitti. Sonrakiler 1 kredi.",
+    "favoritedToast": "Favorilere eklendi ⭐",
+    "captionCopiedForShare": "Başlık kopyalandı. Instagram'da açıklama alanına yapıştır."
   }
 }

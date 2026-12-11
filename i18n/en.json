@@ -156,7 +156,10 @@
     "deleteTitle": "Delete Record",
     "deleteMessage": "Are you sure you want to delete this record?",
     "deleted": "Record deleted",
-    "errorSession": "Session not found. Please sign in again."
+    "errorSession": "Session not found. Please sign in again.",
+    "filterAll": "All",
+    "filterFavorites": "Favorites",
+    "emptyFavorites": "No favorites yet. Tap the star next to captions you like."
   },
   "tones": {
     "cool": {
@@ -403,5 +406,16 @@
     "saveTitle": "Don't lose your captions",
     "saveBody": "Create a free account and get 3 bonus credits.",
     "saveCta": "Save"
+  },
+  "refine": {
+    "shorter": "Shorter",
+    "funnier": "Funnier",
+    "rewrite": "Rewrite",
+    "favorite": "Add to favorites",
+    "unfavorite": "Remove from favorites",
+    "chargedToast": "1 credit used for this edit.",
+    "lastFreeToast": "No free edits left for this post. Next edits cost 1 credit.",
+    "favoritedToast": "Added to favorites ⭐",
+    "captionCopiedForShare": "Caption copied. Paste it into the Instagram caption field."
   }
 }

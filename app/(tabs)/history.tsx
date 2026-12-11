@@ -31,6 +31,7 @@ interface HistoryItem {
   hashtags: string[];
   created_at: string;
   post_id: string;
+  is_favorite?: boolean;
 }
 
 export default function HistoryScreen() {
@@ -40,6 +41,8 @@ export default function HistoryScreen() {
   const [loading, setLoading] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<"all" | "favorites">("all");
+  const visible = filter === "favorites" ? data.filter((c) => c.is_favorite) : data;
   const swipeRefs = useRef<Record<string, Swipeable | null>>({});
 
   useFocusEffect(
@@ -86,6 +89,18 @@ export default function HistoryScreen() {
       },
     ]);
   }, [t, showToast]);
+
+  const toggleFavorite = useCallback(async (item: HistoryItem) => {
+    const next = !item.is_favorite;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setData((prev) => prev.map((c) => (c.id === item.id ? { ...c, is_favorite: next } : c)));
+    try {
+      await api.setCaptionFavorite(item.id, next);
+    } catch {
+      setData((prev) => prev.map((c) => (c.id === item.id ? { ...c, is_favorite: !next } : c)));
+      showToast(t("common.error"), "error");
+    }
+  }, [showToast, t]);
 
   const handleCopy = useCallback(async (item: HistoryItem) => {
     await Clipboard.setStringAsync(item.caption_text);
@@ -162,6 +177,20 @@ export default function HistoryScreen() {
             <View style={styles.cardFooter}>
               <Text style={styles.dateText}>{formatDate(item.created_at)}</Text>
               {showCopied && <Text style={styles.copiedText}>{t("history.copied")}</Text>}
+              <TouchableOpacity
+                onPress={() => toggleFavorite(item)}
+                hitSlop={10}
+                style={styles.favBtn}
+                accessibilityRole="button"
+                accessibilityLabel={item.is_favorite ? t("refine.unfavorite") : t("refine.favorite")}
+                accessibilityState={{ selected: !!item.is_favorite }}
+              >
+                <Ionicons
+                  name={item.is_favorite ? "star" : "star-outline"}
+                  size={20}
+                  color={item.is_favorite ? "#FFB300" : GlassTheme.textMuted}
+                />
+              </TouchableOpacity>
             </View>
           </GlassPanel>
         </TouchableOpacity>
@@ -181,6 +210,26 @@ export default function HistoryScreen() {
         <Text style={styles.subtitle}>
           {t("history.subtitle")}
         </Text>
+        {data.length > 0 && (
+          <View style={styles.filterRow} accessibilityRole="tablist">
+            {(["all", "favorites"] as const).map((f) => (
+              <TouchableOpacity
+                key={f}
+                onPress={() => setFilter(f)}
+                style={[styles.filterChip, filter === f && styles.filterChipActive]}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: filter === f }}
+              >
+                {f === "favorites" && (
+                  <Ionicons name="star" size={13} color={filter === f ? "#1E7F3A" : GlassTheme.textMuted} />
+                )}
+                <Text style={[styles.filterText, filter === f && styles.filterTextActive]}>
+                  {t(f === "all" ? "history.filterAll" : "history.filterFavorites")}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
       </View>
 
       {loading && (
@@ -210,9 +259,13 @@ export default function HistoryScreen() {
         />
       )}
 
+      {!loading && data.length > 0 && filter === "favorites" && visible.length === 0 && (
+        <Text style={styles.emptyFavorites}>{t("history.emptyFavorites")}</Text>
+      )}
+
       {!loading && data.length > 0 && (
         <FlatList
-          data={data}
+          data={visible}
           keyExtractor={(item) => item.id}
           renderItem={renderItem}
           contentContainerStyle={styles.listContent}
@@ -248,6 +301,48 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     color: GlassTheme.textMuted,
+  },
+  filterRow: {
+    flexDirection: "row",
+    gap: 8,
+    marginTop: 8,
+  },
+  filterChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    height: 36,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.08)",
+  },
+  filterChipActive: {
+    backgroundColor: "rgba(52,199,89,0.12)",
+    borderColor: GlassTheme.primary,
+  },
+  filterText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: GlassTheme.textMuted,
+  },
+  filterTextActive: {
+    color: "#1E7F3A",
+  },
+  favBtn: {
+    marginLeft: "auto",
+    width: 32,
+    height: 32,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  emptyFavorites: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: GlassTheme.textMuted,
+    textAlign: "center",
+    marginTop: 24,
   },
   errorCard: {
     borderRadius: GlassTheme.radiusLg,

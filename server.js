@@ -93,6 +93,8 @@ const EN_ERRORS = {
   "Geçersiz geri bildirim.": "Invalid feedback.",
   "Geçersiz tercih.": "Invalid preference.",
   "Misafir oturumu başlatılamadı.": "Couldn't start a guest session.",
+  "Başlık düzenlenemedi. Lütfen tekrar deneyin.": "Couldn't edit the caption. Please try again.",
+  "Geçersiz istek.": "Invalid request.",
 };
 app.use((req, res, next) => {
   const al = (req.get("accept-language") || "").toLowerCase();
@@ -540,7 +542,7 @@ app.get("/api/captions", authenticateToken, async (req, res) => {
   console.log("[Captions] İstek alındı, userId:", req.userId);
   try {
     const result = await pool.query(
-      "SELECT id, caption_text, hashtags, created_at, post_id, image_url FROM generated_captions WHERE user_id = $1 ORDER BY created_at DESC",
+      "SELECT id, caption_text, hashtags, created_at, post_id, image_url, is_favorite FROM generated_captions WHERE user_id = $1 ORDER BY created_at DESC",
       [req.userId],
     );
     res.json(result.rows);
@@ -554,7 +556,7 @@ app.get("/api/captions/post/:postId", authenticateToken, async (req, res) => {
   console.log("[Captions] PostID ile sorgu, userId:", req.userId, "postId:", req.params.postId);
   try {
     const result = await pool.query(
-      "SELECT id, caption_text, hashtags, created_at, post_id, image_url FROM generated_captions WHERE post_id = $1 AND user_id = $2 ORDER BY id",
+      "SELECT id, caption_text, hashtags, created_at, post_id, image_url, is_favorite FROM generated_captions WHERE post_id = $1 AND user_id = $2 ORDER BY id",
       [req.params.postId, req.userId],
     );
     res.json(result.rows);
@@ -1206,6 +1208,9 @@ require("./routes/daily").registerDailyRoutes(app, { pool, authenticateToken, se
 
 // ─── HESAP SİLME (App Store + Google Play zorunluluğu) ───
 require("./routes/account").registerAccountRoutes(app, { pool, authenticateToken });
+
+// ─── Başlık araçları: tek dokunuşla iyileştirme + favoriler ───
+require("./routes/captionTools").registerCaptionToolRoutes(app, { pool, authenticateToken });
 
 app.get("/health", async (req, res) => {
   const dbOk = await dbHealthCheck();

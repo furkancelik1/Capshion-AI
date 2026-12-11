@@ -41,7 +41,14 @@ export function getToken() {
 export let lastNavigationTimestamp = 0;
 export const setLastNavigationTimestamp = (val: number) => { lastNavigationTimestamp = val; };
 
-export type CaptionRow = { id: string; caption_text: string; hashtags: string[]; created_at: string; post_id: string; image_url?: string };
+export type CaptionRow = { id: string; caption_text: string; hashtags: string[]; created_at: string; post_id: string; image_url?: string; is_favorite?: boolean };
+export type RefineAction = 'shorter' | 'funnier' | 'rewrite';
+export type RefineResponse = {
+  caption: { id: string; caption_text: string; hashtags: string[]; post_id: string };
+  charged: boolean;
+  credits_remaining: number;
+  free_refines_left: number | null;
+};
 
 class ApiError extends Error {
   status: number;
@@ -357,6 +364,19 @@ export const api = {
     request<{ success: boolean; preferences: DailyPreferences }>('/daily/preferences', {
       method: 'PUT',
       body: JSON.stringify(prefs),
+    }),
+
+  // Tek dokunuşla iyileştirme: her üretimde 2 ücretsiz, sonra 1 kredi (Premium sınırsız)
+  refineCaption: (captionId: string, action: RefineAction) =>
+    request<RefineResponse>(`/captions/${captionId}/refine`, {
+      method: 'POST',
+      body: JSON.stringify({ action, language: i18next.language?.slice(0, 2) }),
+    }, 45000),
+
+  setCaptionFavorite: (captionId: string, favorite: boolean) =>
+    request<{ id: string; is_favorite: boolean }>(`/captions/${captionId}/favorite`, {
+      method: 'PATCH',
+      body: JSON.stringify({ favorite }),
     }),
 
   deleteCaption: (captionId: string) =>
