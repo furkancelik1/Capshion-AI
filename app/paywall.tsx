@@ -40,8 +40,7 @@ const Luxe = {
   textFaint: "#C7C7CC",
 };
 
-const PRIVACY_URL = "https://furkancelik1.github.io/capshion-policy/";
-const TERMS_URL = "https://furkancelik1.github.io/capshion-policy/terms.html";
+import { PRIVACY_URL, TERMS_URL } from "@/constants/links";
 
 const PRO_FEATURE_KEYS = ["paywall.feature1", "paywall.feature2", "paywall.feature3", "paywall.feature4"] as const;
 

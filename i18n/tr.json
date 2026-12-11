@@ -34,7 +34,8 @@
     "openInstagram": "Instagram'ı Aç",
     "seeAll": "Tümünü Gör",
     "image": "Görsel",
-    "unlimited": "Sınırsız"
+    "unlimited": "Sınırsız",
+    "back": "Geri"
   },
   "home": {
     "heroBadge": "Premium İçerik Stüdyosu",
@@ -188,23 +189,22 @@
     }
   },
   "settings": {
-    "title": "İnce Ayarlar",
-    "short": "Kısa",
-    "medium": "Orta",
-    "long": "Uzun",
-    "gender": "Hitap Şekli",
-    "female": "Kadın",
-    "male": "Erkek",
-    "corporate": "Kurumsal",
-    "emojis": "Emojiler",
-    "hashtags": "Hashtagler",
-    "carouselMode": "Carousel Modu",
-    "captionMode": "Caption Modu",
-    "modeAlternatives": "Tüm Post",
-    "modePerImage": "Görsel Başına",
-    "customPrompt": "Özel Marka Sesi (İsteğe Bağlı)",
-    "customPromptPlaceholder": "Markanızın sesini, stilini veya özel talimatlarınızı yazın...",
-    "customPromptPremiumOnly": "Özel Marka Sesi (Sadece Premium)"
+    "title": "Ayarlar",
+    "general": "Genel",
+    "dailyIdeaNotif": "Günlük fikir bildirimi",
+    "notifPermissionOff": "Bildirim izni kapalı · Aç",
+    "notifDeniedTitle": "Bildirimler kapalı",
+    "notifDeniedBody": "Günlük fikir bildirimi için telefon ayarlarından Capshion'a bildirim izni vermelisin.",
+    "openSystemSettings": "Ayarları aç",
+    "purchases": "Satın alımlar",
+    "restorePurchases": "Satın alımları geri yükle",
+    "restoreSuccess": "Premium üyeliğin geri yüklendi.",
+    "restoreGuestNote": "Premium üyeliğini kalıcı olarak hesabına bağlamak için önce ücretsiz hesap oluşturman önerilir.",
+    "support": "Destek",
+    "contactUs": "Bize ulaş",
+    "rateApp": "Uygulamayı puanla",
+    "legal": "Yasal",
+    "open": "Ayarlar"
   },
   "tabs": {
     "create": "Oluştur",

@@ -1,6 +1,5 @@
 import AgeRangeSelector from "@/components/AgeRangeSelector";
 import AmbientGlow from "@/components/AmbientGlow";
-import FeedbackModal from "@/components/FeedbackModal";
 import { LogOutIcon } from "@/components/GlassIcons";
 import GlassPanel from "@/components/GlassPanel";
 import HapticButton from "@/components/HapticButton";
@@ -16,7 +15,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
@@ -92,7 +91,7 @@ function RowItem({
 }
 
 export default function ProfileScreen() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { user, signOut, setPremiumStatus } = useAuth();
   const { showToast } = useToast();
   const [deletingAccount, setDeletingAccount] = useState(false);
@@ -101,7 +100,6 @@ export default function ProfileScreen() {
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [editingAge, setEditingAge] = useState(false);
   const [ageRange, setAgeRange] = useState<string | null>(null);
-  const [showFeedback, setShowFeedback] = useState(false);
 
   // RevenueCat States
   const [isPremium, setIsPremium] = useState(false);
@@ -467,70 +465,17 @@ export default function ProfileScreen() {
         </>
         )}
 
-        {/* ── Section: Uygulama ── */}
-        <SectionHeader title={t("profile.language")} />
-
+        {/* ── Ayarlar (dil, bildirimler, destek, yasal) ayrı ekranda ── */}
+        <SectionHeader title={t("settings.general")} />
         <BlurView
           intensity={50}
           tint="systemThinMaterialLight"
           style={styles.section}
         >
-          <View style={styles.langRowItem}>
-            <View
-              style={[
-                styles.iconWrap,
-                { backgroundColor: "rgba(52,199,89,0.15)" },
-              ]}
-            >
-              <Ionicons
-                name="language-outline"
-                size={18}
-                color={GlassTheme.primary}
-              />
-            </View>
-            <Text style={styles.rowLabel}>{t("profile.language")}</Text>
-            <View style={styles.langInlineToggle}>
-              <TouchableOpacity
-                style={[
-                  styles.langChip,
-                  i18n.language?.startsWith("tr") && styles.langChipActive,
-                ]}
-                onPress={() => i18n.changeLanguage("tr")}
-              >
-                <Text
-                  style={[
-                    styles.langChipText,
-                    i18n.language?.startsWith("tr") &&
-                      styles.langChipTextActive,
-                  ]}
-                >
-                  TR
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  styles.langChip,
-                  i18n.language?.startsWith("en") && styles.langChipActive,
-                ]}
-                onPress={() => i18n.changeLanguage("en")}
-              >
-                <Text
-                  style={[
-                    styles.langChipText,
-                    i18n.language?.startsWith("en") &&
-                      styles.langChipTextActive,
-                  ]}
-                >
-                  EN
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-          <Separator />
           <RowItem
-            icon="chatbubble-ellipses-outline"
-            label={t("profile.feedback")}
-            onPress={() => setShowFeedback(true)}
+            icon="settings-outline"
+            label={t("settings.title")}
+            onPress={() => router.push("/settings")}
           />
         </BlurView>
 
@@ -564,11 +509,6 @@ export default function ProfileScreen() {
         </TouchableOpacity>
       </ScrollView>
 
-      <FeedbackModal
-        visible={showFeedback}
-        onClose={() => setShowFeedback(false)}
-        userId={user?.id}
-      />
     </View>
   );
 }

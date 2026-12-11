@@ -1,0 +1,415 @@
+import AmbientGlow from "@/components/AmbientGlow";
+import FeedbackModal from "@/components/FeedbackModal";
+import HapticButton from "@/components/HapticButton";
+import { GlassTheme } from "@/constants/LiquidGlass";
+import { PRIVACY_URL, STORE_REVIEW_URL, TERMS_URL } from "@/constants/links";
+import { useAuth } from "@/hooks/useAuth";
+import { DAILY_RITUAL_ENABLED, useDailyRitual } from "@/hooks/useDailyRitual";
+import { api } from "@/services/api";
+import { logAppEvent } from "@/utils/analytics";
+import { hasPremiumEntitlement } from "@/utils/revenueCat";
+import { Ionicons } from "@expo/vector-icons";
+import * as Application from "expo-application";
+import { BlurView } from "expo-blur";
+import * as Notifications from "expo-notifications";
+import { router, Stack, useFocusEffect } from "expo-router";
+import { ReactNode, useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  ActivityIndicator,
+  Alert,
+  Linking,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import Purchases from "react-native-purchases";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+function SectionHeader({ title }: { title: string }) {
+  return <Text style={styles.sectionHeader}>{title}</Text>;
+}
+
+function Section({ children }: { children: ReactNode }) {
+  return (
+    <BlurView intensity={50} tint="systemThinMaterialLight" style={styles.section}>
+      {children}
+    </BlurView>
+  );
+}
+
+function Separator() {
+  return <View style={styles.separator} />;
+}
+
+function Row({
+  icon,
+  label,
+  onPress,
+  right,
+  external,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  onPress?: () => void;
+  right?: ReactNode;
+  external?: boolean;
+}) {
+  const content = (
+    <>
+      <View style={styles.iconWrap}>
+        <Ionicons name={icon} size={18} color={GlassTheme.primary} />
+      </View>
+      <Text style={styles.rowLabel}>{label}</Text>
+      {right}
+      {onPress && !right && (
+        <Ionicons
+          name={external ? "open-outline" : "chevron-forward"}
+          size={16}
+          color="#C7C7CC"
+        />
+      )}
+    </>
+  );
+  if (!onPress) return <View style={styles.row}>{content}</View>;
+  return (
+    <HapticButton style={styles.row} onPress={onPress} activeOpacity={0.5}>
+      {content}
+    </HapticButton>
+  );
+}
+
+export default function SettingsScreen() {
+  const { t, i18n } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const { user, setPremiumStatus } = useAuth();
+  const { data: daily, savePreferences } = useDailyRitual();
+
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+  const [savingNotif, setSavingNotif] = useState(false);
+  const [notifPermission, setNotifPermission] = useState<"granted" | "denied" | "undetermined">("undetermined");
+
+  // Kullanıcı sistem ayarlarından dönünce izin durumu güncel görünsün
+  useFocusEffect(
+    useCallback(() => {
+      Notifications.getPermissionsAsync()
+        .then(({ status }) => setNotifPermission(status as typeof notifPermission))
+        .catch(() => {});
+    }, []),
+  );
+
+  const dailyOn = !!daily?.preferences.optedIn && !!daily?.preferences.enabled;
+
+  const toggleDaily = async (next: boolean) => {
+    if (!daily || savingNotif) return;
+    if (next && notifPermission !== "granted") {
+      const { status } = await Notifications.requestPermissionsAsync();
+      setNotifPermission(status as typeof notifPermission);
+      if (status !== "granted") {
+        Alert.alert(t("settings.notifDeniedTitle"), t("settings.notifDeniedBody"), [
+          { text: t("common.cancel"), style: "cancel" },
+          { text: t("settings.openSystemSettings"), onPress: () => Linking.openSettings() },
+        ]);
+        return;
+      }
+    }
+    setSavingNotif(true);
+    try {
+      await savePreferences({
+        niche: daily.preferences.niche,
+        notifyHour: daily.preferences.notifyHour,
+        enabled: next,
+      });
+      logAppEvent("settings_daily_notification", { enabled: next });
+    } catch {
+      Alert.alert(t("home.alertError"), t("errors.generic"));
+    } finally {
+      setSavingNotif(false);
+    }
+  };
+
+  const handleRestore = async () => {
+    if (restoring) return;
+    setRestoring(true);
+    try {
+      const customerInfo = await Purchases.restorePurchases();
+      if (hasPremiumEntitlement(customerInfo)) {
+        setPremiumStatus(true);
+        api.syncPurchase({ isSubscription: true }).catch(() => {});
+        Alert.alert(t("paywall.restoreDoneTitle"), t("settings.restoreSuccess"));
+      } else {
+        Alert.alert(t("paywall.restoreDoneTitle"), t("paywall.restoreNothing"));
+      }
+      logAppEvent("settings_restore", { premium: hasPremiumEntitlement(customerInfo) });
+    } catch (err: any) {
+      Alert.alert(t("paywall.restoreFailedTitle"), err?.message || t("paywall.restoreFailedBody"));
+    } finally {
+      setRestoring(false);
+    }
+  };
+
+  const openUrl = (url: string) => {
+    Linking.openURL(url).catch(() => Alert.alert(t("home.alertError"), t("errors.generic")));
+  };
+
+  const version = Application.nativeApplicationVersion ?? "";
+  const build = Application.nativeBuildVersion ?? "";
+  const isTr = i18n.language?.startsWith("tr");
+
+  return (
+    <View style={styles.container}>
+      <AmbientGlow />
+      <Stack.Screen options={{ headerShown: false }} />
+
+      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.backBtn}
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
+        >
+          <Ionicons name="chevron-back" size={26} color={GlassTheme.textMain} />
+        </TouchableOpacity>
+        <Text style={styles.title}>{t("settings.title")}</Text>
+        <View style={styles.backBtn} />
+      </View>
+
+      <ScrollView
+        contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* ── Genel ── */}
+        <SectionHeader title={t("settings.general")} />
+        <Section>
+          <Row
+            icon="language-outline"
+            label={t("profile.language")}
+            right={
+              <View style={styles.langToggle}>
+                {(["tr", "en"] as const).map((lng) => {
+                  const active = lng === "tr" ? isTr : !isTr;
+                  return (
+                    <TouchableOpacity
+                      key={lng}
+                      style={[styles.langChip, active && styles.langChipActive]}
+                      onPress={() => i18n.changeLanguage(lng)}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: active }}
+                    >
+                      <Text style={[styles.langChipText, active && styles.langChipTextActive]}>
+                        {lng.toUpperCase()}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            }
+          />
+          {DAILY_RITUAL_ENABLED && daily && (
+            <>
+              <Separator />
+              <Row
+                icon="notifications-outline"
+                label={t("settings.dailyIdeaNotif")}
+                right={
+                  savingNotif ? (
+                    <ActivityIndicator color={GlassTheme.primary} />
+                  ) : (
+                    <Switch
+                      value={dailyOn}
+                      onValueChange={toggleDaily}
+                      trackColor={{ true: GlassTheme.primary, false: "#E5E5EA" }}
+                      ios_backgroundColor="#E5E5EA"
+                    />
+                  )
+                }
+              />
+            </>
+          )}
+          {notifPermission === "denied" && (
+            <>
+              <Separator />
+              <Row
+                icon="alert-circle-outline"
+                label={t("settings.notifPermissionOff")}
+                onPress={() => Linking.openSettings()}
+                external
+              />
+            </>
+          )}
+        </Section>
+
+        {/* ── Satın alımlar ── */}
+        <SectionHeader title={t("settings.purchases")} />
+        <Section>
+          <Row
+            icon="refresh-outline"
+            label={t("settings.restorePurchases")}
+            onPress={handleRestore}
+            right={restoring ? <ActivityIndicator color={GlassTheme.primary} /> : undefined}
+          />
+        </Section>
+        {user?.is_guest && <Text style={styles.footnote}>{t("settings.restoreGuestNote")}</Text>}
+
+        {/* ── Destek ── */}
+        <SectionHeader title={t("settings.support")} />
+        <Section>
+          <Row
+            icon="chatbubble-ellipses-outline"
+            label={t("settings.contactUs")}
+            onPress={() => setShowFeedback(true)}
+          />
+          <Separator />
+          <Row
+            icon="star-outline"
+            label={t("settings.rateApp")}
+            onPress={() => {
+              logAppEvent("settings_rate_tapped");
+              if (STORE_REVIEW_URL) openUrl(STORE_REVIEW_URL);
+            }}
+            external
+          />
+        </Section>
+
+        {/* ── Yasal ── */}
+        <SectionHeader title={t("settings.legal")} />
+        <Section>
+          <Row
+            icon="shield-checkmark-outline"
+            label={t("paywall.privacy")}
+            onPress={() => openUrl(PRIVACY_URL)}
+            external
+          />
+          <Separator />
+          <Row
+            icon="document-text-outline"
+            label={t("paywall.terms")}
+            onPress={() => openUrl(TERMS_URL)}
+            external
+          />
+        </Section>
+
+        <Text style={styles.version}>
+          Capshion {version}
+          {build ? ` (${build})` : ""}
+        </Text>
+      </ScrollView>
+
+      <FeedbackModal visible={showFeedback} onClose={() => setShowFeedback(false)} userId={user?.id} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#F2F2F7",
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 12,
+    paddingBottom: 8,
+  },
+  backBtn: {
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  title: {
+    fontSize: 17,
+    fontWeight: "700",
+    color: GlassTheme.textMain,
+  },
+  scroll: {
+    paddingHorizontal: 16,
+  },
+  sectionHeader: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: GlassTheme.textMuted,
+    letterSpacing: 0.5,
+    textTransform: "uppercase",
+    paddingHorizontal: 4,
+    paddingTop: 24,
+    paddingBottom: 8,
+  },
+  section: {
+    borderRadius: 16,
+    overflow: "hidden",
+    borderWidth: 0.5,
+    borderColor: "rgba(0,0,0,0.06)",
+  },
+  separator: {
+    height: 0.5,
+    backgroundColor: "rgba(0,0,0,0.06)",
+    marginLeft: 60,
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    minHeight: 52,
+    paddingVertical: 11,
+    paddingHorizontal: 16,
+    gap: 14,
+  },
+  iconWrap: {
+    width: 30,
+    height: 30,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(52,199,89,0.15)",
+  },
+  rowLabel: {
+    flex: 1,
+    fontSize: 15,
+    fontWeight: "500",
+    color: GlassTheme.textMain,
+  },
+  langToggle: {
+    flexDirection: "row",
+    gap: 6,
+  },
+  langChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderWidth: 0.5,
+    borderColor: "rgba(0,0,0,0.08)",
+    backgroundColor: "#FFFFFF",
+  },
+  langChipActive: {
+    borderColor: GlassTheme.primary,
+    backgroundColor: "rgba(52,199,89,0.12)",
+  },
+  langChipText: {
+    fontSize: 12,
+    fontWeight: "700",
+    letterSpacing: 0.5,
+    color: GlassTheme.textMuted,
+  },
+  langChipTextActive: {
+    color: GlassTheme.primary,
+  },
+  footnote: {
+    fontSize: 12,
+    lineHeight: 16,
+    color: GlassTheme.textMuted,
+    paddingHorizontal: 16,
+    paddingTop: 8,
+  },
+  version: {
+    textAlign: "center",
+    fontSize: 12,
+    color: GlassTheme.textMuted,
+    marginTop: 32,
+  },
+});

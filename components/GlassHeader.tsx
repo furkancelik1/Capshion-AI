@@ -34,6 +34,12 @@ export default function GlassHeader() {
           )}
           <HapticButton
             style={styles.actionBtn}
+            onPress={() => router.push("/settings")}
+          >
+            <Ionicons name="settings-outline" size={23} color={GlassTheme.neonPlatinum} />
+          </HapticButton>
+          <HapticButton
+            style={styles.actionBtn}
             onPress={() => router.push("/(tabs)/profile")}
           >
             <Ionicons name="person-circle-outline" size={26} color={GlassTheme.neonPlatinum} />
