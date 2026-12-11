@@ -28,6 +28,7 @@ import GuestAuthFooter from '@/components/GuestAuthFooter';
 import { GlassTheme } from '@/constants/LiquidGlass';
 import { PRIVACY_URL, TERMS_URL } from '@/constants/links';
 import { api } from '@/services/api';
+import { upper } from "@/utils/upper";
 
 export default function RegisterScreen() {
   const { t } = useTranslation();
@@ -331,7 +332,7 @@ export default function RegisterScreen() {
                 {submitting ? (
                   <ActivityIndicator color="#fff" size="small" />
                 ) : (
-                  <Text style={styles.submitText}>{t('auth.signUp')}</Text>
+                  <Text style={styles.submitText}>{upper(t('auth.signUp'))}</Text>
                 )}
               </HapticButton>
             </View>
@@ -424,7 +425,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '800',
     letterSpacing: 3,
-    textTransform: 'uppercase',
     color: GlassTheme.neonPlatinum,
     marginBottom: 20,
   },
@@ -492,7 +492,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: '#fff',
     letterSpacing: 1.5,
-    textTransform: 'uppercase',
   },
   dividerRow: {
     flexDirection: 'row',

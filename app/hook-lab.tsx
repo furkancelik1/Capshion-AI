@@ -45,6 +45,7 @@ import Reanimated, {
   withTiming,
 } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { upper } from "@/utils/upper";
 
 const PLATFORMS: { id: HookLabPlatform; icon: keyof typeof Ionicons.glyphMap }[] = [
   { id: "instagram", icon: "logo-instagram" },
@@ -381,7 +382,7 @@ export default function HookLabScreen() {
             </ScrollView>
           )}
 
-          <Text style={styles.sectionLabel}>{t("hookLab.platformLabel")}</Text>
+          <Text style={styles.sectionLabel}>{upper(t("hookLab.platformLabel"))}</Text>
           <View style={styles.chips}>
             {PLATFORMS.map((p) => {
               const active = p.id === platform;
@@ -497,7 +498,7 @@ const styles = StyleSheet.create({
   setupSub: { fontSize: 15, color: GlassTheme.textMuted, marginTop: 6, lineHeight: 21 },
   thumbRow: { flexGrow: 0 },
   thumb: { width: 72, height: 72, borderRadius: GlassTheme.radiusSm, marginRight: 8 },
-  sectionLabel: { fontSize: 13, fontWeight: "700", color: GlassTheme.textMuted, textTransform: "uppercase", letterSpacing: 0.6 },
+  sectionLabel: { fontSize: 13, fontWeight: "700", color: GlassTheme.textMuted, letterSpacing: 0.6 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: {
     flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 10,

@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { GlassTheme } from '@/constants/LiquidGlass';
 import HapticButton from '@/components/HapticButton';
+import { upper } from "@/utils/upper";
 
 const TONE_IDS = ['cool', 'humorous', 'minimal', 'professional', 'storyteller', 'viral', 'luxury'] as const;
 
@@ -66,7 +67,7 @@ export default function ToneSelector({ selectedTone, onToneSelect, isPremium, on
             style={[styles.name, { color: GlassTheme.textMain }, locked && styles.nameLocked]}
             numberOfLines={1}
           >
-            {t(`tones.${toneId}.name`)}
+            {upper(t(`tones.${toneId}.name`))}
           </Text>
           <Text
             style={[styles.prompt, { color: GlassTheme.textMuted }, locked && styles.promptLocked]}
@@ -140,7 +141,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
     letterSpacing: 0.8,
-    textTransform: 'uppercase',
   },
   nameLocked: {
     color: 'rgba(28,28,30,0.35)',

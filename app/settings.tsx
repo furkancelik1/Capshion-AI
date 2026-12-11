@@ -28,9 +28,10 @@ import {
 } from "react-native";
 import Purchases from "react-native-purchases";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { upper } from "@/utils/upper";
 
 function SectionHeader({ title }: { title: string }) {
-  return <Text style={styles.sectionHeader}>{title}</Text>;
+  return <Text style={styles.sectionHeader}>{upper(title)}</Text>;
 }
 
 function Section({ children }: { children: ReactNode }) {
@@ -336,7 +337,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: GlassTheme.textMuted,
     letterSpacing: 0.5,
-    textTransform: "uppercase",
     paddingHorizontal: 4,
     paddingTop: 24,
     paddingBottom: 8,

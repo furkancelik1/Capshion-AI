@@ -21,7 +21,7 @@ export default function GlassHeader() {
       <View style={styles.inner}>
         <View style={styles.brandRow}>
           <Image
-            source={require("../assets/images/icon.png")}
+            source={require("../assets/images/logo-mark.png")}
             style={styles.brandLogo}
             accessibilityIgnoresInvertColors
           />
@@ -78,9 +78,8 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   brandLogo: {
-    width: 28,
-    height: 28,
-    borderRadius: 7,
+    width: 30,
+    height: 30,
   },
   brandText: {
     fontSize: 20,
