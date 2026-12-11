@@ -49,7 +49,7 @@ export default function OnboardingScreen() {
       >
         <View style={styles.topRow}>
           <View style={styles.brand}>
-            <Image source={require("../../assets/images/icon.png")} style={styles.brandLogo} />
+            <Image source={require("../../assets/images/logo-mark.png")} style={styles.brandLogo} />
             <Text style={styles.brandText}>Capshion AI</Text>
           </View>
           <HapticButton style={styles.loginPill} onPress={() => router.push("/(auth)/login")}>
@@ -125,7 +125,6 @@ const styles = StyleSheet.create({
   brandLogo: {
     width: 30,
     height: 30,
-    borderRadius: 8,
   },
   brandText: {
     fontSize: 18,

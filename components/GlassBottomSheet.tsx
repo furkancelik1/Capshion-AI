@@ -9,6 +9,7 @@ import {
 } from "@gorhom/bottom-sheet";
 import { GlassTheme } from "@/constants/LiquidGlass";
 import HapticButton from "./HapticButton";
+import { upper } from "@/utils/upper";
 
 const TONE_IDS = ["cool", "humorous", "minimal", "professional", "storyteller", "viral", "luxury"];
 
@@ -65,7 +66,7 @@ export default function GlassBottomSheet({
           style={StyleSheet.absoluteFill}
         />
         <View style={styles.inner}>
-          <Text style={styles.title}>{t("home.selectTone")}</Text>
+          <Text style={styles.title}>{upper(t("home.selectTone"))}</Text>
 
           <View style={styles.list}>
             {TONE_IDS.map((id) => {
@@ -145,7 +146,6 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     color: GlassTheme.neonPlatinum,
     letterSpacing: 1.5,
-    textTransform: "uppercase",
     marginBottom: 16,
     textAlign: "center",
   },

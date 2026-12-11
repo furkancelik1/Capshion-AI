@@ -10,6 +10,7 @@ import { GlassTheme } from "../constants/LiquidGlass";
 import { useToast } from "../context/ToastContext";
 import { DAILY_RITUAL_ENABLED, useDailyRitual } from "../hooks/useDailyRitual";
 import type { DailyNiche } from "../services/api";
+import { upper } from "@/utils/upper";
 
 const HOURS = [8, 9, 10, 12, 15, 18, 20, 21];
 const fmtHour = (h: number) => `${String(h).padStart(2, "0")}:00`;
@@ -40,7 +41,7 @@ export default function DailyRitualCard() {
   return (
     <Reanimated.View entering={FadeIn.duration(250)} style={styles.card}>
       <View style={styles.headerRow}>
-        <Text style={styles.kicker}>{t("daily.title")}</Text>
+        <Text style={styles.kicker}>{upper(t("daily.title"))}</Text>
         <View style={[styles.streakChip, streak.current > 0 && styles.streakChipOn]}>
           <Text style={[styles.streakText, streak.current > 0 && styles.streakTextOn]}>
             {streak.current > 0 ? `🔥 ${t("daily.streakDays", { count: streak.current })}` : t("daily.streakStart")}
@@ -60,7 +61,7 @@ export default function DailyRitualCard() {
       {idea.hook ? (
         <Pressable style={styles.hookBox} onPress={copyHook} accessibilityRole="button" accessibilityLabel={t("daily.copyHook")}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.hookLabel}>{t("daily.hookLabel")}</Text>
+            <Text style={styles.hookLabel}>{upper(t("daily.hookLabel"))}</Text>
             <Text style={styles.hookText}>{idea.hook}</Text>
           </View>
           <Ionicons name={copied ? "checkmark" : "copy-outline"} size={18} color={copied ? GlassTheme.primary : GlassTheme.textMuted} />
@@ -156,7 +157,7 @@ function SetupModal({
           <Text style={styles.sheetSub}>{t("daily.setupSub")}</Text>
 
           <ScrollView style={{ maxHeight: 420 }} contentContainerStyle={{ gap: 14, paddingBottom: 8 }}>
-            <Text style={styles.sectionLabel}>{t("daily.nicheLabel")}</Text>
+            <Text style={styles.sectionLabel}>{upper(t("daily.nicheLabel"))}</Text>
             <View style={styles.chips}>
               {niches.map((n) => (
                 <Pressable key={n} style={[styles.chip, niche === n && styles.chipOn]} onPress={() => { Haptics.selectionAsync(); setNiche(n); }}>
@@ -165,7 +166,7 @@ function SetupModal({
               ))}
             </View>
 
-            <Text style={styles.sectionLabel}>{t("daily.hourLabel")}</Text>
+            <Text style={styles.sectionLabel}>{upper(t("daily.hourLabel"))}</Text>
             <View style={styles.chips}>
               {HOURS.map((h) => (
                 <Pressable key={h} style={[styles.chip, hour === h && styles.chipOn]} onPress={() => { Haptics.selectionAsync(); setHour(h); }}>
@@ -195,7 +196,7 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: GlassTheme.border, ...GlassTheme.cardShadow,
   },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  kicker: { fontSize: 12, fontWeight: "700", color: GlassTheme.textMuted, textTransform: "uppercase", letterSpacing: 0.6 },
+  kicker: { fontSize: 12, fontWeight: "700", color: GlassTheme.textMuted, letterSpacing: 0.6 },
   streakChip: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: GlassTheme.radiusPill, backgroundColor: "rgba(0,0,0,0.05)" },
   streakChipOn: { backgroundColor: "rgba(255,149,0,0.12)" },
   streakText: { fontSize: 12, fontWeight: "700", color: GlassTheme.textMuted },
@@ -208,7 +209,7 @@ const styles = StyleSheet.create({
     flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: GlassTheme.radiusSm,
     backgroundColor: "rgba(52,199,89,0.07)", borderWidth: 1, borderColor: GlassTheme.selectedBorder,
   },
-  hookLabel: { fontSize: 11, fontWeight: "700", color: GlassTheme.primary, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 2 },
+  hookLabel: { fontSize: 11, fontWeight: "700", color: GlassTheme.primary, letterSpacing: 0.5, marginBottom: 2 },
   hookText: { fontSize: 14, color: GlassTheme.textMain, lineHeight: 20 },
   streakHint: { fontSize: 13, color: GlassTheme.textMuted },
   footer: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 2 },
@@ -216,7 +217,7 @@ const styles = StyleSheet.create({
   footerLink: { fontSize: 13, fontWeight: "700", color: GlassTheme.primary },
   enableBtn: {
     flex: 1, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center",
-    backgroundColor: GlassTheme.textMain, borderRadius: GlassTheme.radiusPill, paddingVertical: 11,
+    backgroundColor: GlassTheme.primary, borderRadius: GlassTheme.radiusPill, paddingVertical: 11,
   },
   enableText: { color: "#fff", fontWeight: "700", fontSize: 14 },
 
@@ -226,10 +227,10 @@ const styles = StyleSheet.create({
   sheetTitle: { fontSize: 20, fontWeight: "800", color: GlassTheme.textMain },
   closeBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: "rgba(0,0,0,0.06)", alignItems: "center", justifyContent: "center" },
   sheetSub: { fontSize: 14, color: GlassTheme.textMuted, lineHeight: 20 },
-  sectionLabel: { fontSize: 12, fontWeight: "700", color: GlassTheme.textMuted, textTransform: "uppercase", letterSpacing: 0.6 },
+  sectionLabel: { fontSize: 12, fontWeight: "700", color: GlassTheme.textMuted, letterSpacing: 0.6 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: GlassTheme.radiusPill, borderWidth: 1, borderColor: GlassTheme.border, backgroundColor: GlassTheme.bg },
-  chipOn: { backgroundColor: GlassTheme.textMain, borderColor: GlassTheme.textMain },
+  chipOn: { backgroundColor: GlassTheme.primary, borderColor: GlassTheme.primary },
   chipText: { fontSize: 14, fontWeight: "600", color: GlassTheme.textMain },
   chipTextOn: { color: "#fff" },
   saveBtn: { backgroundColor: GlassTheme.primaryButtonBg, borderRadius: GlassTheme.radiusPill, paddingVertical: 15, alignItems: "center", marginTop: 4 },

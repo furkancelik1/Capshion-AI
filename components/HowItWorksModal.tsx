@@ -3,6 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { GlassTheme } from "../constants/LiquidGlass";
+import { upper } from "@/utils/upper";
 
 interface HowItWorksModalProps {
   visible: boolean;
@@ -52,7 +53,7 @@ export default function HowItWorksModal({
               <Ionicons name="close" size={16} color="#1C1C1E" />
             </TouchableOpacity>
 
-            <Text style={styles.title}>{t("howItWorks.title")}</Text>
+            <Text style={styles.title}>{upper(t("howItWorks.title"))}</Text>
 
             <View style={styles.stepsWrap}>
               {STEPS.map((item, i) => (
@@ -117,7 +118,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 4,
     letterSpacing: 1.5,
-    textTransform: "uppercase",
   },
   stepsWrap: {
     gap: 18,

@@ -27,6 +27,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { upper } from "@/utils/upper";
 
 export default function LoginScreen() {
   const { t } = useTranslation();
@@ -281,7 +282,7 @@ export default function LoginScreen() {
                 {loading ? (
                   <ActivityIndicator color="#fff" size="small" />
                 ) : (
-                  <Text style={styles.submitText}>{t('auth.signIn')}</Text>
+                  <Text style={styles.submitText}>{upper(t('auth.signIn'))}</Text>
                 )}
               </HapticButton>
             </View>
@@ -351,7 +352,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '800',
     letterSpacing: 3,
-    textTransform: 'uppercase',
     color: GlassTheme.neonPlatinum,
     marginBottom: 20,
   },
@@ -419,7 +419,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: '#fff',
     letterSpacing: 1.5,
-    textTransform: 'uppercase',
   },
   dividerRow: {
     flexDirection: 'row',

@@ -36,6 +36,7 @@ import { describeWatchOutcome, useRewardedCredits } from "../../hooks/useRewarde
 import { api, lastNavigationTimestamp } from "../../services/api";
 import { useToast } from "../../context/ToastContext";
 import { logAppEvent } from "../../utils/analytics";
+import { upper } from "@/utils/upper";
 
 // Hook Lab: geliştirmede her zaman açık; build'lerde EXPO_PUBLIC_HOOK_LAB=true ile açılır.
 const HOOK_LAB_ENABLED = __DEV__ || process.env.EXPO_PUBLIC_HOOK_LAB === "true";
@@ -367,7 +368,7 @@ export default function HomeScreen() {
         {selectedImages.length > 0 && (
           <View style={styles.section}>
             <View style={styles.toneHeader}>
-              <Text style={styles.sectionTitle}>{t("home.selectTone")}</Text>
+              <Text style={styles.sectionTitle}>{upper(t("home.selectTone"))}</Text>
               <HapticButton
                 style={styles.toneSheetButton}
                 onPress={() => bottomSheetRef.current?.present()}
@@ -596,7 +597,6 @@ export default function HomeScreen() {
               activeOpacity={0.7}
               disabled={isGenerating}
             >
-              <Ionicons name="flash-outline" size={15} color={GlassTheme.textMain} />
               <Text style={styles.linkChipText}>{t("hookLab.entry")}</Text>
             </HapticButton>
           )}
@@ -792,7 +792,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "700",
     letterSpacing: 2,
-    textTransform: "uppercase",
     color: GlassTheme.textMain,
   },
   heroTitle: {
@@ -923,7 +922,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: GlassTheme.textMain,
     letterSpacing: 1.5,
-    textTransform: "uppercase",
   },
   toneSheetButton: {
     paddingVertical: 6,
@@ -1114,7 +1112,6 @@ const styles = StyleSheet.create({
     color: GlassTheme.textMain,
     lineHeight: 26,
     letterSpacing: 1,
-    textTransform: "uppercase",
   },
   closingText: {
     fontSize: 13,

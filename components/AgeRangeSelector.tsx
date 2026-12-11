@@ -1,6 +1,7 @@
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { GlassTheme } from "../constants/LiquidGlass";
 import { useTranslation } from "react-i18next";
+import { upper } from "@/utils/upper";
 
 const GOLD = "#D4AF37";
 const AGE_RANGES = ["18-24", "25-34", "35-44", "45+"] as const;
@@ -17,7 +18,7 @@ export default function AgeRangeSelector({
   const { t } = useTranslation();
   return (
     <View style={styles.wrap}>
-      <Text style={styles.label}>{t("profile.selectAgeRange")}</Text>
+      <Text style={styles.label}>{upper(t("profile.selectAgeRange"))}</Text>
       <View style={styles.row}>
         {AGE_RANGES.map((range) => {
           const selected = value === range;
@@ -48,7 +49,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: GlassTheme.textMuted,
     letterSpacing: 0.3,
-    textTransform: "uppercase",
   },
   row: {
     flexDirection: "row",

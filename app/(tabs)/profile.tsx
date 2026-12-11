@@ -27,6 +27,7 @@ import {
   View,
 } from "react-native";
 import Purchases, { PRODUCT_CATEGORY } from "react-native-purchases";
+import { upper } from "@/utils/upper";
 
 interface UserProfile {
   email: string | null;
@@ -38,7 +39,7 @@ interface UserProfile {
 function SectionHeader({ title }: { title: string }) {
   return (
     <View style={styles.sectionHeader}>
-      <Text style={styles.sectionHeaderText}>{title}</Text>
+      <Text style={styles.sectionHeaderText}>{upper(title)}</Text>
     </View>
   );
 }
@@ -764,7 +765,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: GlassTheme.neonPlatinum,
     letterSpacing: 1.5,
-    textTransform: "uppercase",
   },
   badgeWrap: {
     marginTop: 10,
@@ -796,7 +796,6 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     color: "#FFFFFF",
     letterSpacing: 0.5,
-    textTransform: "uppercase",
   },
 
   /* ── Inset Grouped Section ── */
@@ -810,7 +809,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: GlassTheme.textMuted,
     letterSpacing: 0.5,
-    textTransform: "uppercase",
   },
   section: {
     borderRadius: 16,

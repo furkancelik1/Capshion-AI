@@ -50,6 +50,7 @@ import Reanimated, {
   withSpring,
 } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { upper } from "@/utils/upper";
 
 interface CaptionItem {
   id?: string;
@@ -107,7 +108,7 @@ function PerImageCard({
           >
             <View style={styles.cardInner}>
               <ExpoImage source={imageSource(imageUri)} style={styles.perImagePreview} contentFit="cover" cachePolicy="memory-disk" />
-              <Text style={styles.perImageLabel}>{t("common.image")} {index + 1}</Text>
+              <Text style={styles.perImageLabel}>{upper(t("common.image"))} {index + 1}</Text>
               <TypeWriterText text={caption.text ?? ''} delay={(index + 1) * 150 + 200} />
               {(caption.hashtags ?? []).length > 0 && (
                 <View style={styles.hashtagRow}>
@@ -189,7 +190,7 @@ function GlassCard({
           >
             <View style={styles.cardInner}>
               <View style={styles.cardTopRow}>
-                <Text style={[styles.cardLabel, { marginBottom: 0 }]}>{t("common.alternative")} {index + 1}</Text>
+                <Text style={[styles.cardLabel, { marginBottom: 0 }]}>{upper(t("common.alternative"))} {index + 1}</Text>
                 {onFavorite && caption.id && (
                   <TouchableOpacity
                     onPress={() => onFavorite(index)}
@@ -604,7 +605,7 @@ export default function CaptionDetailScreen() {
         <SafeAreaView style={styles.safeArea}>
           <View style={styles.header}>
             <View style={styles.headerBtn} />
-            <Text style={styles.headerTitle}>{t("common.details")}</Text>
+            <Text style={styles.headerTitle}>{upper(t("common.details"))}</Text>
             <View style={styles.headerBtn} />
           </View>
         </SafeAreaView>
@@ -636,7 +637,7 @@ export default function CaptionDetailScreen() {
           >
             <Ionicons name="arrow-back" size={24} color={GlassTheme.textMain} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>{t("common.details")}</Text>
+          <Text style={styles.headerTitle}>{upper(t("common.details"))}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             {creditsRemaining !== null && (
               <TouchableOpacity onPress={() => setShowCreditModal(true)} activeOpacity={0.7}>
@@ -851,7 +852,6 @@ const styles = StyleSheet.create({
     color: GlassTheme.textMain,
     textAlign: "center",
     letterSpacing: 1.5,
-    textTransform: "uppercase",
   },
   scroll: {
     flex: 1,
@@ -946,7 +946,6 @@ const styles = StyleSheet.create({
   cardLabel: {
     fontSize: 12,
     fontWeight: "700",
-    textTransform: "uppercase",
     letterSpacing: 1.2,
     color: GlassTheme.textSub,
     marginBottom: 12,
@@ -1141,7 +1140,6 @@ const styles = StyleSheet.create({
   perImageLabel: {
     fontSize: 11,
     fontWeight: "600",
-    textTransform: "uppercase",
     letterSpacing: 1.5,
     color: "#8E8E93",
     marginBottom: 12,
