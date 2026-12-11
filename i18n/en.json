@@ -192,22 +192,23 @@
     }
   },
   "settings": {
-    "title": "Settings",
-    "general": "General",
-    "dailyIdeaNotif": "Daily idea notification",
-    "notifPermissionOff": "Notifications are off · Turn on",
-    "notifDeniedTitle": "Notifications are off",
-    "notifDeniedBody": "To get daily ideas, allow notifications for Capshion in your phone settings.",
-    "openSystemSettings": "Open Settings",
-    "purchases": "Purchases",
-    "restorePurchases": "Restore purchases",
-    "restoreSuccess": "Your Premium membership has been restored.",
-    "restoreGuestNote": "We recommend creating a free account first so your Premium stays tied to your account.",
-    "support": "Support",
-    "contactUs": "Contact us",
-    "rateApp": "Rate the app",
-    "legal": "Legal",
-    "open": "Settings"
+    "title": "Advanced Settings",
+    "short": "Short",
+    "medium": "Medium",
+    "long": "Long",
+    "gender": "Tone of Voice",
+    "female": "Female",
+    "male": "Male",
+    "corporate": "Corporate",
+    "emojis": "Emojis",
+    "hashtags": "Hashtags",
+    "carouselMode": "Carousel Mode",
+    "captionMode": "Caption Mode",
+    "modeAlternatives": "Whole Post",
+    "modePerImage": "Per Image",
+    "customPrompt": "Custom Brand Voice (Optional)",
+    "customPromptPlaceholder": "Describe your brand voice, style, or special instructions...",
+    "customPromptPremiumOnly": "Custom Brand Voice (Premium Only)"
   },
   "tabs": {
     "create": "Create",
@@ -417,5 +418,23 @@
     "lastFreeToast": "No free edits left for this post. Next edits cost 1 credit.",
     "favoritedToast": "Added to favorites ⭐",
     "captionCopiedForShare": "Caption copied. Paste it into the Instagram caption field."
+  },
+  "appSettings": {
+    "title": "Settings",
+    "general": "General",
+    "dailyIdeaNotif": "Daily idea notification",
+    "notifPermissionOff": "Notifications are off · Turn on",
+    "notifDeniedTitle": "Notifications are off",
+    "notifDeniedBody": "To get daily ideas, allow notifications for Capshion in your phone settings.",
+    "openSystemSettings": "Open Settings",
+    "purchases": "Purchases",
+    "restorePurchases": "Restore purchases",
+    "restoreSuccess": "Your Premium membership has been restored.",
+    "restoreGuestNote": "We recommend creating a free account first so your Premium stays tied to your account.",
+    "support": "Support",
+    "contactUs": "Contact us",
+    "rateApp": "Rate the app",
+    "legal": "Legal",
+    "open": "Settings"
   }
 }

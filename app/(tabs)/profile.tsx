@@ -466,7 +466,7 @@ export default function ProfileScreen() {
         )}
 
         {/* ── Ayarlar (dil, bildirimler, destek, yasal) ayrı ekranda ── */}
-        <SectionHeader title={t("settings.general")} />
+        <SectionHeader title={t("appSettings.general")} />
         <BlurView
           intensity={50}
           tint="systemThinMaterialLight"
@@ -474,7 +474,7 @@ export default function ProfileScreen() {
         >
           <RowItem
             icon="settings-outline"
-            label={t("settings.title")}
+            label={t("appSettings.title")}
             onPress={() => router.push("/settings")}
           />
         </BlurView>

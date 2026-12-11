@@ -110,9 +110,9 @@ export default function SettingsScreen() {
       const { status } = await Notifications.requestPermissionsAsync();
       setNotifPermission(status as typeof notifPermission);
       if (status !== "granted") {
-        Alert.alert(t("settings.notifDeniedTitle"), t("settings.notifDeniedBody"), [
+        Alert.alert(t("appSettings.notifDeniedTitle"), t("appSettings.notifDeniedBody"), [
           { text: t("common.cancel"), style: "cancel" },
-          { text: t("settings.openSystemSettings"), onPress: () => Linking.openSettings() },
+          { text: t("appSettings.openSystemSettings"), onPress: () => Linking.openSettings() },
         ]);
         return;
       }
@@ -140,7 +140,7 @@ export default function SettingsScreen() {
       if (hasPremiumEntitlement(customerInfo)) {
         setPremiumStatus(true);
         api.syncPurchase({ isSubscription: true }).catch(() => {});
-        Alert.alert(t("paywall.restoreDoneTitle"), t("settings.restoreSuccess"));
+        Alert.alert(t("paywall.restoreDoneTitle"), t("appSettings.restoreSuccess"));
       } else {
         Alert.alert(t("paywall.restoreDoneTitle"), t("paywall.restoreNothing"));
       }
@@ -175,7 +175,7 @@ export default function SettingsScreen() {
         >
           <Ionicons name="chevron-back" size={26} color={GlassTheme.textMain} />
         </TouchableOpacity>
-        <Text style={styles.title}>{t("settings.title")}</Text>
+        <Text style={styles.title}>{t("appSettings.title")}</Text>
         <View style={styles.backBtn} />
       </View>
 
@@ -184,7 +184,7 @@ export default function SettingsScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* ── Genel ── */}
-        <SectionHeader title={t("settings.general")} />
+        <SectionHeader title={t("appSettings.general")} />
         <Section>
           <Row
             icon="language-outline"
@@ -215,7 +215,7 @@ export default function SettingsScreen() {
               <Separator />
               <Row
                 icon="notifications-outline"
-                label={t("settings.dailyIdeaNotif")}
+                label={t("appSettings.dailyIdeaNotif")}
                 right={
                   savingNotif ? (
                     <ActivityIndicator color={GlassTheme.primary} />
@@ -236,7 +236,7 @@ export default function SettingsScreen() {
               <Separator />
               <Row
                 icon="alert-circle-outline"
-                label={t("settings.notifPermissionOff")}
+                label={t("appSettings.notifPermissionOff")}
                 onPress={() => Linking.openSettings()}
                 external
               />
@@ -245,29 +245,29 @@ export default function SettingsScreen() {
         </Section>
 
         {/* ── Satın alımlar ── */}
-        <SectionHeader title={t("settings.purchases")} />
+        <SectionHeader title={t("appSettings.purchases")} />
         <Section>
           <Row
             icon="refresh-outline"
-            label={t("settings.restorePurchases")}
+            label={t("appSettings.restorePurchases")}
             onPress={handleRestore}
             right={restoring ? <ActivityIndicator color={GlassTheme.primary} /> : undefined}
           />
         </Section>
-        {user?.is_guest && <Text style={styles.footnote}>{t("settings.restoreGuestNote")}</Text>}
+        {user?.is_guest && <Text style={styles.footnote}>{t("appSettings.restoreGuestNote")}</Text>}
 
         {/* ── Destek ── */}
-        <SectionHeader title={t("settings.support")} />
+        <SectionHeader title={t("appSettings.support")} />
         <Section>
           <Row
             icon="chatbubble-ellipses-outline"
-            label={t("settings.contactUs")}
+            label={t("appSettings.contactUs")}
             onPress={() => setShowFeedback(true)}
           />
           <Separator />
           <Row
             icon="star-outline"
-            label={t("settings.rateApp")}
+            label={t("appSettings.rateApp")}
             onPress={() => {
               logAppEvent("settings_rate_tapped");
               if (STORE_REVIEW_URL) openUrl(STORE_REVIEW_URL);
@@ -277,7 +277,7 @@ export default function SettingsScreen() {
         </Section>
 
         {/* ── Yasal ── */}
-        <SectionHeader title={t("settings.legal")} />
+        <SectionHeader title={t("appSettings.legal")} />
         <Section>
           <Row
             icon="shield-checkmark-outline"
