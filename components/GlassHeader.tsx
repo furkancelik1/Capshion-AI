@@ -1,5 +1,5 @@
 import { BlurView } from "expo-blur";
-import { StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -20,8 +20,12 @@ export default function GlassHeader() {
       />
       <View style={styles.inner}>
         <View style={styles.brandRow}>
-          <Ionicons name="sparkles" size={20} color={GlassTheme.neonPlatinum} />
-          <Text style={styles.brandText}>Capshion</Text>
+          <Image
+            source={require("../assets/images/icon.png")}
+            style={styles.brandLogo}
+            accessibilityIgnoresInvertColors
+          />
+          <Text style={styles.brandText}>Capshion AI</Text>
         </View>
         <View style={styles.actionsRow}>
           {user?.is_premium && (
@@ -72,6 +76,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
+  },
+  brandLogo: {
+    width: 28,
+    height: 28,
+    borderRadius: 7,
   },
   brandText: {
     fontSize: 20,

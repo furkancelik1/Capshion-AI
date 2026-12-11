@@ -6,7 +6,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
-  Animated,
   AppState,
   Keyboard,
   Modal,
@@ -26,13 +25,6 @@ import CameraWidget from "../../components/CameraWidget";
 import DailyRitualCard from "../../components/DailyRitualCard";
 import AILoadingOverlay from "../../components/AILoadingOverlay";
 import GlassBottomSheet from "../../components/GlassBottomSheet";
-import {
-  FeedIcon,
-  HashtagIcon,
-  SparkleIcon,
-  ToneIcon,
-} from "../../components/GlassIcons";
-import GlassPanel from "../../components/GlassPanel";
 import HapticButton from "../../components/HapticButton";
 import HowItWorksModal from "../../components/HowItWorksModal";
 import OutOfCreditsModal from "../../components/OutOfCreditsModal";
@@ -48,73 +40,8 @@ import { logAppEvent } from "../../utils/analytics";
 // Hook Lab: geliştirmede her zaman açık; build'lerde EXPO_PUBLIC_HOOK_LAB=true ile açılır.
 const HOOK_LAB_ENABLED = __DEV__ || process.env.EXPO_PUBLIC_HOOK_LAB === "true";
 
-function renderFeatureIcon(icon: string) {
-  switch (icon) {
-    case "tone":
-      return <ToneIcon size={20} />;
-    case "hashtag":
-      return <HashtagIcon size={20} />;
-    case "feed":
-      return <FeedIcon size={20} />;
-    default:
-      return <SparkleIcon size={20} />;
-  }
-}
-
-function PulseDot() {
-  const opacity = useRef(new Animated.Value(1)).current;
-
-  useEffect(() => {
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(opacity, {
-          toValue: 0.3,
-          duration: 1000,
-          useNativeDriver: true,
-        }),
-        Animated.timing(opacity, {
-          toValue: 1,
-          duration: 1000,
-          useNativeDriver: true,
-        }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [opacity]);
-
-  return <Animated.View style={[styles.pulseDot, { opacity }]} />;
-}
-
 export default function HomeScreen() {
   const { t } = useTranslation();
-
-  const STATS_DATA = [
-    { value: "12K+", label: t("home.statsContent") },
-    { value: "%94", label: t("home.statsEngagement") },
-    { value: "3 sn", label: t("home.statsDuration") },
-  ] as const;
-
-  const FEATURES_DATA = [
-    {
-      icon: "tone" as const,
-      title: t("home.featuresTone"),
-      text: t("home.featuresToneDesc"),
-    },
-    {
-      icon: "hashtag" as const,
-      title: t("home.featuresHashtag"),
-      text: t("home.featuresHashtagDesc"),
-    },
-    {
-      icon: "feed" as const,
-      title: t("home.featuresFeed"),
-      text: t("home.featuresFeedDesc"),
-    },
-  ] as const;
-
-  const SAMPLE_PROMPT = t("home.samplePrompt");
-  const SAMPLE_OUTPUT = t("home.sampleOutput");
 
   const [selectedImages, setSelectedImages] = useState<string[]>([]);
   const [selectedTone, setSelectedTone] = useState<string | null>(null);
@@ -415,86 +342,26 @@ export default function HomeScreen() {
         decelerationRate={0.99}
         bounces={true}
       >
-        {/* ── Hero ── */}
-        <View style={styles.section}>
-          <GlassPanel style={styles.heroBadge}>
-            <Text style={styles.heroBadgeText}>{t("home.heroBadge")}</Text>
-          </GlassPanel>
-
-          <Text style={styles.heroTitle}>{t("home.heroTitle")}</Text>
-          <Text style={styles.heroSubtitle}>{t("home.heroSubtitle")}</Text>
-
-          <View style={styles.heroActions}>
+        {/* ── Selamlama + kredi: ilk bakışta ne yapılacağı belli olsun ── */}
+        <View style={styles.greetingRow}>
+          <Text style={styles.greetingTitle}>{t("home.greeting")}</Text>
+          {credits !== null && !isUserPremium && (
             <HapticButton
-              style={[
-                styles.primaryButton,
-                (!canGenerate || isGenerating) && styles.primaryButtonMuted,
-              ]}
-              onPress={handleGenerate}
-              activeOpacity={0.85}
-              disabled={!canGenerate || isGenerating}
-              pointerEvents={isGenerating ? "none" : "auto"}
+              style={styles.creditPill}
+              onPress={() => router.push("/paywall")}
+              activeOpacity={0.8}
             >
-              <Text style={styles.primaryButtonText}>
-                {t("home.generateText")}
-              </Text>
+              <Ionicons name="add-circle-outline" size={16} color="#1E7F3A" />
+              <Text style={styles.creditPillText}>{t("home.creditsPill", { count: credits })}</Text>
             </HapticButton>
-            {HOOK_LAB_ENABLED && (
-              <HapticButton
-                style={[styles.secondaryButton, selectedImages.length === 0 && styles.primaryButtonMuted]}
-                onPress={handleOpenHookLab}
-                activeOpacity={0.7}
-                disabled={isGenerating}
-              >
-                <Text style={styles.secondaryButtonText}>{t("hookLab.entry")}</Text>
-              </HapticButton>
-            )}
-            <HapticButton
-              style={styles.secondaryButton}
-              onPress={handleHowItWorks}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.secondaryButtonText}>
-                {t("common.howItWorks")}
-              </Text>
-            </HapticButton>
-          </View>
+          )}
         </View>
 
-        {/* ── Stats Row ── */}
-        <GlassPanel style={styles.statsRow}>
-          {STATS_DATA.map((item) => (
-            <View key={item.label} style={styles.statItem}>
-              <Text style={styles.statValue}>{item.value}</Text>
-              <Text style={styles.statLabel}>{item.label}</Text>
-            </View>
-          ))}
-        </GlassPanel>
-
-        {/* ── Günlük ritim: bugünün fikri + seri ── */}
-        <DailyRitualCard />
-
-        {/* ── CameraWidget (Çoklu Fotoğraf Seçimi) ── */}
+        {/* ── Fotoğraf seçimi: ekranın ilk ve ana adımı ── */}
         <CameraWidget
           selectedImages={selectedImages}
           onImagesChange={setSelectedImages}
         />
-
-        {/* ── Preview Card (Hiç görsel seçilmediğinde rehber olarak gösterilir) ── */}
-        {selectedImages.length === 0 && (
-          <GlassPanel style={styles.previewCard}>
-            <View style={styles.previewHead}>
-              <Text style={styles.previewHeadText}>
-                {t("home.previewHead")}
-              </Text>
-              <PulseDot />
-            </View>
-            <Text style={styles.previewPrompt}>{SAMPLE_PROMPT}</Text>
-            <View style={styles.previewOutput}>
-              <Text style={styles.previewOutputText}>{SAMPLE_OUTPUT}</Text>
-            </View>
-          </GlassPanel>
-        )}
 
         {/* ── ToneSelector (En az 1 görsel seçildiğinde açılır) ── */}
         {selectedImages.length > 0 && (
@@ -702,42 +569,45 @@ export default function HomeScreen() {
         </BlurView>
       )}
 
-        {/* ── Features Carousel ── */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.featuresRow}
+        {/* ── Ana eylem ── */}
+        <HapticButton
+          style={[styles.generateButton, (!canGenerate || isGenerating) && styles.generateButtonMuted]}
+          onPress={handleGenerate}
+          activeOpacity={0.85}
+          disabled={!canGenerate || isGenerating}
+          pointerEvents={isGenerating ? "none" : "auto"}
         >
-          {FEATURES_DATA.map((feature) => (
-            <GlassPanel key={feature.title} style={styles.featureCard}>
-              <View style={styles.featureIconWrap}>
-                {renderFeatureIcon(feature.icon)}
-              </View>
-              <Text style={styles.featureTitle}>{feature.title}</Text>
-              <Text style={styles.featureText}>{feature.text}</Text>
-            </GlassPanel>
-          ))}
-        </ScrollView>
+          <Text style={styles.generateButtonText}>{t("home.generateText")}</Text>
+          {!isUserPremium && (
+            <View style={styles.generateCost}>
+              <Text style={styles.generateCostText}>{t("home.costOneCredit")}</Text>
+            </View>
+          )}
+        </HapticButton>
+        {selectedImages.length === 0 && (
+          <Text style={styles.generateHint}>{t("home.generateHint")}</Text>
+        )}
 
-        {/* ── Closing CTA ── */}
-        <GlassPanel style={styles.closingCta}>
-          <Text style={styles.closingTitle}>{t("home.closingTitle")}</Text>
-          <Text style={styles.closingText}>{t("home.closingText")}</Text>
-          <HapticButton
-            style={[
-              styles.primaryButton,
-              (!canGenerate || isGenerating) && styles.primaryButtonMuted,
-            ]}
-            onPress={handleGenerate}
-            activeOpacity={0.85}
-            disabled={!canGenerate || isGenerating}
-            pointerEvents={isGenerating ? "none" : "auto"}
-          >
-            <Text style={styles.primaryButtonText}>
-              {t("common.freeTrial")}
-            </Text>
+        <View style={styles.secondaryLinks}>
+          {HOOK_LAB_ENABLED && (
+            <HapticButton
+              style={styles.linkChip}
+              onPress={handleOpenHookLab}
+              activeOpacity={0.7}
+              disabled={isGenerating}
+            >
+              <Ionicons name="flash-outline" size={15} color={GlassTheme.textMain} />
+              <Text style={styles.linkChipText}>{t("hookLab.entry")}</Text>
+            </HapticButton>
+          )}
+          <HapticButton style={styles.linkChip} onPress={handleHowItWorks} activeOpacity={0.7}>
+            <Ionicons name="help-circle-outline" size={15} color={GlassTheme.textMain} />
+            <Text style={styles.linkChipText}>{t("common.howItWorks")}</Text>
           </HapticButton>
-        </GlassPanel>
+        </View>
+
+        {/* ── Günlük ritim: bugünün fikri + seri ── */}
+        <DailyRitualCard />
       </ScrollView>
 
       <Modal
@@ -802,6 +672,96 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  greetingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    marginTop: 8,
+    marginBottom: 16,
+    paddingHorizontal: 6,
+  },
+  greetingTitle: {
+    flex: 1,
+    fontSize: 28,
+    lineHeight: 33,
+    fontWeight: "800",
+    letterSpacing: -0.6,
+    color: GlassTheme.textMain,
+  },
+  creditPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    height: 34,
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    backgroundColor: "rgba(52,199,89,0.14)",
+  },
+  creditPillText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#1E7F3A",
+  },
+  generateButton: {
+    height: 56,
+    borderRadius: 16,
+    backgroundColor: GlassTheme.primary,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    marginTop: 18,
+  },
+  generateButtonMuted: {
+    opacity: 0.45,
+  },
+  generateButtonText: {
+    fontSize: 17,
+    fontWeight: "800",
+    color: "#FFFFFF",
+  },
+  generateCost: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: "rgba(255,255,255,0.22)",
+  },
+  generateCostText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#FFFFFF",
+  },
+  generateHint: {
+    fontSize: 13,
+    color: GlassTheme.textMuted,
+    textAlign: "center",
+    marginTop: 8,
+  },
+  secondaryLinks: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    gap: 8,
+    marginTop: 14,
+    marginBottom: 18,
+  },
+  linkChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    minHeight: 40,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.08)",
+  },
+  linkChipText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: GlassTheme.textMain,
+  },
   root: {
     flex: 1,
     backgroundColor: 'transparent',

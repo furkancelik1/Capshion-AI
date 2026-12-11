@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useCallback, useState } from 'react';
 import {
+  Linking,
   ActivityIndicator,
   Alert,
   Image,
@@ -25,12 +26,15 @@ import GlassPanel from '@/components/GlassPanel';
 import HapticButton from '@/components/HapticButton';
 import GuestAuthFooter from '@/components/GuestAuthFooter';
 import { GlassTheme } from '@/constants/LiquidGlass';
+import { PRIVACY_URL, TERMS_URL } from '@/constants/links';
 import { api } from '@/services/api';
 
 export default function RegisterScreen() {
   const { t } = useTranslation();
   const { user, signInWithEmail, signUpWithEmail, signInWithSocial } = useAuth();
   const { showToast } = useToast();
+  // Sosyal giriş öne çıkar; e-posta formu tek butonun arkasında
+  const [showEmailForm, setShowEmailForm] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -184,130 +188,27 @@ export default function RegisterScreen() {
             resizeMode="contain"
           />
           <Text style={styles.brand}>CAPSHION</Text>
-          <Text style={styles.title}>{t('auth.createAccount')}</Text>
+          <Text style={styles.title}>{user?.is_guest ? t('guest.registerTitle') : t('auth.createAccount')}</Text>
           <Text style={styles.subtitle}>{user?.is_guest ? t('guest.registerSubtitle') : t('auth.subtitle')}</Text>
         </View>
 
-        <GlassPanel style={styles.formWrap}>
-          <View style={styles.form}>
-            <View
-              style={[
-                styles.inputOuter,
-                focusedField === 'email' && styles.inputFocused,
-              ]}
-            >
-              <TextInput
-                style={styles.input}
-                placeholder={t('auth.email')}
-                placeholderTextColor={GlassTheme.textPlaceholder}
-                value={email}
-                onChangeText={setEmail}
-                onFocus={() => setFocusedField('email')}
-                onBlur={() => setFocusedField(null)}
-                autoCapitalize="none"
-                keyboardType="email-address"
-                autoComplete="email"
-              />
-            </View>
-
-            <View
-              style={[
-                styles.inputOuter,
-                focusedField === 'password' && styles.inputFocused,
-              ]}
-            >
-              <View style={styles.passwordRow}>
-                <TextInput
-                  style={[styles.input, styles.passwordInput]}
-                  placeholder={t('auth.password')}
-                  placeholderTextColor={GlassTheme.textPlaceholder}
-                  value={password}
-                  onChangeText={setPassword}
-                  onFocus={() => setFocusedField('password')}
-                  onBlur={() => setFocusedField(null)}
-                  secureTextEntry={!showPassword}
-                  autoCapitalize="none"
-                  autoComplete="new-password"
-                />
-                <HapticButton
-                  style={styles.eyeButton}
-                  onPress={() => setShowPassword((prev) => !prev)}
-                >
-                  <Ionicons
-                    name={showPassword ? 'eye-off' : 'eye'}
-                    size={22}
-                    color={GlassTheme.textMuted}
-                  />
-                </HapticButton>
-              </View>
-            </View>
-
-            <View
-              style={[
-                styles.inputOuter,
-                focusedField === 'confirmPassword' && styles.inputFocused,
-              ]}
-            >
-              <View style={styles.passwordRow}>
-                <TextInput
-                  style={[styles.input, styles.passwordInput]}
-                  placeholder={t('auth.passwordRepeat')}
-                  placeholderTextColor={GlassTheme.textPlaceholder}
-                  value={confirmPassword}
-                  onChangeText={setConfirmPassword}
-                  onFocus={() => setFocusedField('confirmPassword')}
-                  onBlur={() => setFocusedField(null)}
-                  secureTextEntry={!showConfirmPassword}
-                  autoCapitalize="none"
-                  autoComplete="new-password"
-                />
-                <HapticButton
-                  style={styles.eyeButton}
-                  onPress={() => setShowConfirmPassword((prev) => !prev)}
-                >
-                  <Ionicons
-                    name={showConfirmPassword ? 'eye-off' : 'eye'}
-                    size={22}
-                    color={GlassTheme.textMuted}
-                  />
-                </HapticButton>
-              </View>
-            </View>
-
-            <AgeRangeSelector value={ageRange} onChange={setAgeRange} />
-
-            <HapticButton
-              style={styles.submitButton}
-              onPress={handleRegister}
-              activeOpacity={0.85}
-              disabled={submitting}
-            >
-              {submitting ? (
-                <ActivityIndicator color="#fff" size="small" />
-              ) : (
-                <Text style={styles.submitText}>{t('auth.signUp')}</Text>
-              )}
-            </HapticButton>
+        <View style={styles.bonusBanner}>
+          <View style={styles.bonusIcon}>
+            <Ionicons name="gift-outline" size={22} color="#FFFFFF" />
           </View>
-        </GlassPanel>
-
-        {/* ── Social Login Divider ── */}
-        <View style={styles.dividerRow}>
-          <View style={styles.dividerLine} />
-          <Text style={styles.dividerText}>{t('auth.orContinueWith')}</Text>
-          <View style={styles.dividerLine} />
+          <Text style={styles.bonusText}>{t('guest.bonusBanner')}</Text>
         </View>
 
         {/* ── Social Buttons ── */}
-        <View style={styles.socialRow}>
+        <View style={styles.socialStack}>
           {Platform.OS === 'ios' && (
             <TouchableOpacity
-              style={styles.socialBtn}
+              style={[styles.socialBtn, styles.socialBtnApple]}
               onPress={handleAppleLogin}
               activeOpacity={0.7}
             >
-              <Ionicons name="logo-apple" size={20} color={GlassTheme.textMain} />
-              <Text style={styles.socialBtnText}>{t('auth.withApple')}</Text>
+              <Ionicons name="logo-apple" size={20} color="#FFFFFF" />
+              <Text style={[styles.socialBtnText, { color: '#FFFFFF' }]}>{t('auth.withApple')}</Text>
             </TouchableOpacity>
           )}
           <TouchableOpacity
@@ -319,6 +220,131 @@ export default function RegisterScreen() {
             <Text style={styles.socialBtnText}>{t('auth.withGoogle')}</Text>
           </TouchableOpacity>
         </View>
+
+
+        {!showEmailForm && (
+          <TouchableOpacity
+            style={styles.socialBtn}
+            onPress={() => setShowEmailForm(true)}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="mail-outline" size={20} color={GlassTheme.textMain} />
+            <Text style={styles.socialBtnText}>{t('auth.continueWithEmail')}</Text>
+          </TouchableOpacity>
+        )}
+
+        {showEmailForm && (
+          <GlassPanel style={styles.formWrap}>
+            <View style={styles.form}>
+              <View
+                style={[
+                  styles.inputOuter,
+                  focusedField === 'email' && styles.inputFocused,
+                ]}
+              >
+                <TextInput
+                  style={styles.input}
+                  placeholder={t('auth.email')}
+                  placeholderTextColor={GlassTheme.textPlaceholder}
+                  value={email}
+                  onChangeText={setEmail}
+                  onFocus={() => setFocusedField('email')}
+                  onBlur={() => setFocusedField(null)}
+                  autoCapitalize="none"
+                  keyboardType="email-address"
+                  autoComplete="email"
+                />
+              </View>
+
+              <View
+                style={[
+                  styles.inputOuter,
+                  focusedField === 'password' && styles.inputFocused,
+                ]}
+              >
+                <View style={styles.passwordRow}>
+                  <TextInput
+                    style={[styles.input, styles.passwordInput]}
+                    placeholder={t('auth.password')}
+                    placeholderTextColor={GlassTheme.textPlaceholder}
+                    value={password}
+                    onChangeText={setPassword}
+                    onFocus={() => setFocusedField('password')}
+                    onBlur={() => setFocusedField(null)}
+                    secureTextEntry={!showPassword}
+                    autoCapitalize="none"
+                    autoComplete="new-password"
+                  />
+                  <HapticButton
+                    style={styles.eyeButton}
+                    onPress={() => setShowPassword((prev) => !prev)}
+                  >
+                    <Ionicons
+                      name={showPassword ? 'eye-off' : 'eye'}
+                      size={22}
+                      color={GlassTheme.textMuted}
+                    />
+                  </HapticButton>
+                </View>
+              </View>
+
+              <View
+                style={[
+                  styles.inputOuter,
+                  focusedField === 'confirmPassword' && styles.inputFocused,
+                ]}
+              >
+                <View style={styles.passwordRow}>
+                  <TextInput
+                    style={[styles.input, styles.passwordInput]}
+                    placeholder={t('auth.passwordRepeat')}
+                    placeholderTextColor={GlassTheme.textPlaceholder}
+                    value={confirmPassword}
+                    onChangeText={setConfirmPassword}
+                    onFocus={() => setFocusedField('confirmPassword')}
+                    onBlur={() => setFocusedField(null)}
+                    secureTextEntry={!showConfirmPassword}
+                    autoCapitalize="none"
+                    autoComplete="new-password"
+                  />
+                  <HapticButton
+                    style={styles.eyeButton}
+                    onPress={() => setShowConfirmPassword((prev) => !prev)}
+                  >
+                    <Ionicons
+                      name={showConfirmPassword ? 'eye-off' : 'eye'}
+                      size={22}
+                      color={GlassTheme.textMuted}
+                    />
+                  </HapticButton>
+                </View>
+              </View>
+
+              <AgeRangeSelector value={ageRange} onChange={setAgeRange} />
+
+              <HapticButton
+                style={styles.submitButton}
+                onPress={handleRegister}
+                activeOpacity={0.85}
+                disabled={submitting}
+              >
+                {submitting ? (
+                  <ActivityIndicator color="#fff" size="small" />
+                ) : (
+                  <Text style={styles.submitText}>{t('auth.signUp')}</Text>
+                )}
+              </HapticButton>
+            </View>
+          </GlassPanel>
+        )}
+
+        <Text style={styles.terms}>
+          {t('auth.termsPrefix')}
+          <Text style={styles.termsLink} onPress={() => Linking.openURL(TERMS_URL)}>{t('paywall.terms')}</Text>
+          {t('auth.termsMiddle')}
+          <Text style={styles.termsLink} onPress={() => Linking.openURL(PRIVACY_URL)}>{t('paywall.privacy')}</Text>
+          {t('auth.termsSuffix')}
+        </Text>
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>{t('auth.haveAccount')}</Text>
@@ -333,6 +359,48 @@ export default function RegisterScreen() {
 }
 
 const styles = StyleSheet.create({
+  bonusBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 14,
+    borderRadius: 16,
+    backgroundColor: 'rgba(52,199,89,0.12)',
+    marginBottom: 20,
+  },
+  bonusIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: GlassTheme.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bonusText: {
+    flex: 1,
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#155F2B',
+  },
+  socialStack: {
+    gap: 12,
+    marginBottom: 12,
+  },
+  socialBtnApple: {
+    backgroundColor: '#000000',
+    borderColor: '#000000',
+  },
+  terms: {
+    marginTop: 18,
+    fontSize: 12,
+    lineHeight: 18,
+    color: GlassTheme.textMuted,
+    textAlign: 'center',
+  },
+  termsLink: {
+    color: GlassTheme.textMain,
+    fontWeight: '600',
+  },
   container: {
     flex: 1,
     backgroundColor: 'transparent',
@@ -452,15 +520,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
-    height: 50,
-    borderRadius: 999,
-    borderWidth: 0.5,
+    height: 54,
+    borderRadius: 14,
+    borderWidth: 1,
     borderColor: 'rgba(0,0,0,0.08)',
     backgroundColor: '#FFFFFF',
   },
   socialBtnText: {
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 16,
+    fontWeight: '700',
     color: GlassTheme.textMain,
     letterSpacing: 0.3,
   },

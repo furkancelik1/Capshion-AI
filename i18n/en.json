@@ -57,7 +57,7 @@
     "generateText": "Generate Text",
     "samplePrompt": "Write a modern and energetic text for a new product launch.",
     "sampleOutput": "✨ New collection is live! Take your style to the next level, make your difference felt on the feed. #newdrop #styleinspo",
-    "uploadPlaceholder": "Select multiple photos for your dump",
+    "uploadPlaceholder": "Pick several and we'll write one caption that fits them all.",
     "gallery": "Gallery",
     "camera": "Camera",
     "alertPermissionTitle": "Permission Required",
@@ -72,7 +72,13 @@
     "alertPaymentFailureTitle": "Payment Failed",
     "alertPaymentRetry": "Please try again.",
     "generationStarted": "Generating. You can leave the app — we'll notify you when it's ready. ✨",
-    "backgroundContinues": "Still working in the background — you'll get a notification when it's ready. ⏳"
+    "backgroundContinues": "Still working in the background — you'll get a notification when it's ready. ⏳",
+    "greeting": "What are you posting today?",
+    "creditsPill_one": "{{count}} credit",
+    "creditsPill_other": "{{count}} credits",
+    "costOneCredit": "1 credit",
+    "generateHint": "Pick a photo above to get started.",
+    "pickPhotoTitle": "Pick your photo"
   },
   "profile": {
     "balance": "Your Balance",
@@ -95,7 +101,19 @@
     "selectAgeRange": "Select Age Range",
     "purchaseDoneTitle": "Success!",
     "purchaseDoneBody": "Purchase complete, your balance has been updated.",
-    "purchaseErrorTitle": "Purchase Error"
+    "purchaseErrorTitle": "Purchase Error",
+    "premiumMember": "Premium member",
+    "freePlan": "Free plan",
+    "yourCredits": "YOUR CREDITS",
+    "creditUnit": "credits",
+    "creditNote": "Each generation uses 1 credit.",
+    "buyCredits": "Buy credits",
+    "goPremium": "Go Premium",
+    "creditPacks": "Credit packs",
+    "packCredits_one": "{{count}} credit",
+    "packCredits_other": "{{count}} credits",
+    "popular": "MOST POPULAR",
+    "accountSection": "Account"
   },
   "outOfCredits": {
     "title": "Out of Credits ⚡",
@@ -247,7 +265,11 @@
     "loginError": "Sign-in failed.",
     "registerUserFailed": "Couldn't create your account.",
     "registerError": "Sign-up failed.",
-    "socialError": "Social sign-in failed."
+    "socialError": "Social sign-in failed.",
+    "continueWithEmail": "Continue with email",
+    "termsPrefix": "By continuing, you agree to the ",
+    "termsMiddle": " and ",
+    "termsSuffix": "."
   },
   "hookLab": {
     "title": "Hook Lab",
@@ -373,7 +395,17 @@
     "p3Sub": "Cool, funny, minimal or professional — choose the tone that fits your brand and style.",
     "readyTitle": "YOU'RE READY!",
     "readySub": "Ready to step into the world of AI-powered captions?",
-    "start": "TRY IT NOW"
+    "start": "Try it now",
+    "title": "Upload your photo,\nget your caption.",
+    "bullet1": "No sign-up needed, try it now",
+    "bullet2": "Any tone, in English or Turkish",
+    "bullet3": "Matching hashtags included",
+    "freeNote": "2 free credits · No card needed",
+    "demoImageLabel": "Sample photo: a lake and mountains at sunset",
+    "demoCaption": "No filter needed for this view. Some evenings speak for themselves.",
+    "demoTag1": "#sunset",
+    "demoTag2": "#nature",
+    "demoTag3": "#mountains"
   },
   "errors": {
     "imageUpload": "Couldn't upload the image, please select it again.",
@@ -397,7 +429,7 @@
     "haveAccount": "I already have an account · Sign in",
     "tryWithoutAccount": "Try without an account",
     "notNow": "Not now",
-    "registerSubtitle": "Create a free account to save your captions and get 3 bonus credits.",
+    "registerSubtitle": "Create a free account and the captions you've made so far move to your account.",
     "gateTitle": "Create your free account first",
     "gateBody": "Credits and Pro are tied to your account, so you keep them even if you switch phones. New accounts get 3 bonus credits.",
     "createAccount": "Create free account",
@@ -406,7 +438,12 @@
     "signOutConfirm": "Captions you created as a guest will be deleted. You can create a free account first to keep them. Sign out anyway?",
     "saveTitle": "Don't lose your captions",
     "saveBody": "Create a free account and get 3 bonus credits.",
-    "saveCta": "Save"
+    "saveCta": "Save",
+    "registerTitle": "Save your captions",
+    "bonusBanner": "New accounts get 3 bonus credits.",
+    "guestName": "Guest",
+    "guestSub": "Your captions are only saved on this phone for now.",
+    "openAccountShort": "Sign up · +3"
   },
   "refine": {
     "shorter": "Shorter",

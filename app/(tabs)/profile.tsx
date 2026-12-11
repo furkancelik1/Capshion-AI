@@ -13,7 +13,6 @@ import { firebaseDeleteCurrentUser } from "@/services/firebase";
 import { hasPremiumEntitlement } from "@/utils/revenueCat";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -297,97 +296,122 @@ export default function ProfileScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* ── Header ── */}
-        <View style={styles.header}>
-          <View
-            style={[
-              styles.avatarRing,
-              isUserPremium && styles.avatarRingPremium,
-            ]}
-          >
-            <View style={styles.avatarInner}>
-              <Text style={styles.avatarText}>
-                {profile?.email ? profile.email[0].toUpperCase() : "C"}
-              </Text>
-            </View>
+        <Text style={styles.pageTitle}>{t("tabs.profile")}</Text>
+
+        {/* ── Hesap kartı ── */}
+        <View style={styles.accountCard}>
+          <View style={[styles.avatar, isUserPremium && styles.avatarPremium]}>
+            <Text style={styles.avatarLetter}>
+              {user?.is_guest ? t("guest.guestLabel")[0] : (profile?.email || user?.email || "C")[0].toUpperCase()}
+            </Text>
           </View>
-          {/* textTransform:uppercase Türkçe "i"yi "I" yapar; misafir etiketi çeviride zaten büyük harf */}
-          <Text style={[styles.emailText, user?.is_guest && { textTransform: "none" }]}>
-            {user?.is_guest ? t("guest.guestLabel") : profile?.email || user?.email}
-          </Text>
+          <View style={styles.accountText}>
+            <Text style={styles.accountName} numberOfLines={1}>
+              {user?.is_guest ? t("guest.guestName") : profile?.email || user?.email}
+            </Text>
+            <Text style={styles.accountSub} numberOfLines={2}>
+              {user?.is_guest ? t("guest.guestSub") : isUserPremium ? t("profile.premiumMember") : t("profile.freePlan")}
+            </Text>
+          </View>
           {user?.is_guest && (
             <HapticButton
-              style={styles.guestCreateBtn}
+              style={styles.accountCta}
               onPress={() => {
                 logAppEvent("guest_signup_prompt_tapped", { source: "profile" });
                 router.push("/(auth)/register");
               }}
               activeOpacity={0.85}
             >
-              <Text style={styles.guestCreateText}>{t("guest.createAccountBonus")}</Text>
+              <Text style={styles.accountCtaText}>{t("guest.openAccountShort")}</Text>
             </HapticButton>
           )}
-          <View style={styles.badgeWrap}>
-            <PremiumBadge isPremium={isUserPremium} />
-          </View>
         </View>
 
-        {/* ── Premium'a Yükselt (yalnızca premium olmayan kullanıcılara) ── */}
-        {!loadingProfile && !isUserPremium && (
-          <BlurView
-            intensity={50}
-            tint="systemThinMaterialLight"
-            style={styles.premiumCard}
-          >
-            <HapticButton
-              style={styles.upgradeButton}
-              onPress={() => router.push("/paywall")}
-              activeOpacity={0.85}
-            >
-              <LinearGradient
-                colors={[...GlassTheme.gradient]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={styles.upgradeGradient}
-              >
-                <Ionicons name="diamond" size={16} color="#FFF" />
-                <Text style={styles.upgradeText}>{t("profile.upgrade")}</Text>
-              </LinearGradient>
+        {/* ── Kredi bakiyesi ── */}
+        {!isUserPremium && (
+          <View style={styles.balanceCard}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.balanceLabel}>{t("profile.yourCredits")}</Text>
+              <View style={styles.balanceRow}>
+                <Text style={styles.balanceValue}>{loadingProfile ? "…" : profile?.credits_remaining ?? 0}</Text>
+                <Text style={styles.balanceUnit}>{t("profile.creditUnit")}</Text>
+              </View>
+              <Text style={styles.balanceNote}>{t("profile.creditNote")}</Text>
+            </View>
+            <HapticButton style={styles.buyBtn} onPress={() => router.push("/paywall")} activeOpacity={0.85}>
+              <Text style={styles.buyBtnText}>{t("profile.buyCredits")}</Text>
             </HapticButton>
-          </BlurView>
+          </View>
         )}
 
-        {/* ── Section: Hesap ── */}
-        <SectionHeader title={t("profile.balance")} />
+        {/* ── Premium ── */}
+        {!loadingProfile && !isUserPremium && (
+          <View style={styles.premiumBox}>
+            <View style={styles.premiumHead}>
+              <Ionicons name="diamond" size={18} color={GlassTheme.primary} />
+              <Text style={styles.premiumTitle}>Premium</Text>
+            </View>
+            {(["feature1", "feature2", "feature3"] as const).map((k) => (
+              <View key={k} style={styles.premiumRow}>
+                <Ionicons name="checkmark" size={16} color={GlassTheme.primary} />
+                <Text style={styles.premiumText}>{t(`paywall.${k}`)}</Text>
+              </View>
+            ))}
+            <HapticButton style={styles.premiumCta} onPress={() => router.push("/paywall")} activeOpacity={0.85}>
+              <Text style={styles.premiumCtaText}>{t("profile.goPremium")}</Text>
+            </HapticButton>
+          </View>
+        )}
+        {isUserPremium && (
+          <View style={styles.badgeWrap}>
+            <PremiumBadge isPremium />
+          </View>
+        )}
 
-        <BlurView
-          intensity={50}
-          tint="systemThinMaterialLight"
-          style={styles.section}
-        >
-          {loadingProfile ? (
-            <RowItem
-              icon="wallet-outline"
-              label={t("profile.credits")}
-              value="..."
-            />
-          ) : (
-            <>
-              <RowItem
-                icon="wallet-outline"
-                label={t("profile.credits")}
-                value={`${profile?.credits_remaining ?? 0}`}
-              />
-              <Separator />
-              <RowItem
-                icon="person-outline"
-                label={t("profile.ageRange")}
-                value={profile?.age_range || t("profile.ageNotSet")}
-                onPress={() => setEditingAge(true)}
-              />
-            </>
-          )}
-        </BlurView>
+        {/* ── Kredi paketleri: okunur liste ── */}
+        {!isUserPremium && (!rcLoaded || rcPackages.length > 0) && (
+          <>
+            <SectionHeader title={t("profile.creditPacks")} />
+            <View style={styles.packList}>
+              {rcPackages.length === 0 ? (
+                <View style={{ padding: 20, alignItems: "center" }}>
+                  <ActivityIndicator color={GlassTheme.primary} />
+                </View>
+              ) : (
+                rcPackages.map((pkg, idx) => {
+                  // Ürün kimliğinden (örn: "30_credits") rakamı ayıkla
+                  const match = pkg.product.identifier.match(/\d+/);
+                  const credits = match ? parseInt(match[0], 10) : 0;
+                  const isPopular = credits === 30;
+                  return (
+                    <View key={pkg.identifier}>
+                      {idx > 0 && <View style={styles.packSep} />}
+                      <HapticButton
+                        style={[styles.packRow, isPopular && styles.packRowPopular]}
+                        onPress={() => handlePurchase(pkg)}
+                        disabled={!!purchasingId}
+                      >
+                        <View style={styles.packLeft}>
+                          <Text style={styles.packCredits}>{t("profile.packCredits", { count: credits })}</Text>
+                          {isPopular && (
+                            <View style={styles.popularBadge}>
+                              <Text style={styles.popularText}>{t("profile.popular")}</Text>
+                            </View>
+                          )}
+                        </View>
+                        {purchasingId === pkg.identifier ? (
+                          <ActivityIndicator color={GlassTheme.primary} />
+                        ) : (
+                          <Text style={styles.packPriceText}>{pkg.product.priceString}</Text>
+                        )}
+                      </HapticButton>
+                    </View>
+                  );
+                })
+              )}
+            </View>
+          </>
+        )}
 
         {/* ── Yaş Düzenleme ── */}
         {editingAge && (
@@ -413,65 +437,20 @@ export default function ProfileScreen() {
           </GlassPanel>
         )}
 
-        {/* ── Kredi Paketleri (RevenueCat'ten Dinamik Gelecek) ── */}
-        {(!rcLoaded || rcPackages.length > 0) && (
-        <>
-        <SectionHeader title={t("profile.topUp")} />
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.packagesRow}
-        >
-          {rcPackages.length === 0 ? (
-            <View style={{ padding: 20 }}>
-              <ActivityIndicator color={GlassTheme.primary} />
-            </View>
-          ) : (
-            rcPackages.map((pkg) => {
-              // Ürün kimliğinden (örn: "30_credits") rakamı otomatik ayıkla
-              const match = pkg.product.identifier.match(/\d+/);
-              const credits = match ? parseInt(match[0], 10) : 0;
-              const isPopular = credits === 30; // 30 kredilik olanı popüler stilinde göster
-
-              return (
-                <HapticButton
-                  key={pkg.identifier}
-                  style={[
-                    styles.packageCard,
-                    isPopular && styles.packageCardPopular,
-                  ]}
-                  onPress={() => handlePurchase(pkg)}
-                  disabled={!!purchasingId}
-                >
-                  <Text style={styles.packageCredits}>{credits || "💎"}</Text>
-                  <Text style={styles.packageLabel}>
-                    {t("profile.credits")}
-                  </Text>
-                  <View style={styles.packageDivider} />
-
-                  {/* Google Play'den dönen yerel fiyatı doğrudan buraya basıyoruz */}
-                  {purchasingId === pkg.identifier ? (
-                    <ActivityIndicator color={GlassTheme.primary} style={{ marginTop: 4 }} />
-                  ) : (
-                    <Text style={styles.packagePrice}>
-                      {pkg.product.priceString}
-                    </Text>
-                  )}
-                </HapticButton>
-              );
-            })
-          )}
-        </ScrollView>
-        </>
-        )}
-
         {/* ── Ayarlar (dil, bildirimler, destek, yasal) ayrı ekranda ── */}
-        <SectionHeader title={t("appSettings.general")} />
+        <SectionHeader title={t("profile.accountSection")} />
         <BlurView
           intensity={50}
           tint="systemThinMaterialLight"
           style={styles.section}
         >
+          <RowItem
+            icon="person-outline"
+            label={t("profile.ageRange")}
+            value={profile?.age_range || t("profile.ageNotSet")}
+            onPress={() => setEditingAge(true)}
+          />
+          <Separator />
           <RowItem
             icon="settings-outline"
             label={t("appSettings.title")}
@@ -514,6 +493,215 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  pageTitle: {
+    fontSize: 28,
+    fontWeight: "800",
+    letterSpacing: -0.6,
+    color: GlassTheme.textMain,
+    marginTop: 8,
+    marginBottom: 14,
+    paddingHorizontal: 4,
+  },
+  accountCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    padding: 16,
+    borderRadius: 20,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.06)",
+  },
+  avatar: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: "rgba(52,199,89,0.14)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarPremium: {
+    borderWidth: 2,
+    borderColor: "#D4AF37",
+  },
+  avatarLetter: {
+    fontSize: 22,
+    fontWeight: "800",
+    color: "#1E7F3A",
+  },
+  accountText: {
+    flex: 1,
+    minWidth: 0,
+  },
+  accountName: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: GlassTheme.textMain,
+  },
+  accountSub: {
+    marginTop: 2,
+    fontSize: 13,
+    lineHeight: 17,
+    color: GlassTheme.textMuted,
+  },
+  accountCta: {
+    minHeight: 36,
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    backgroundColor: GlassTheme.primary,
+    justifyContent: "center",
+  },
+  accountCtaText: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#FFFFFF",
+  },
+  balanceCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginTop: 14,
+    padding: 18,
+    borderRadius: 20,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.06)",
+  },
+  balanceLabel: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: GlassTheme.textMuted,
+    letterSpacing: 0.4,
+  },
+  balanceRow: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    gap: 6,
+    marginTop: 4,
+  },
+  balanceValue: {
+    fontSize: 40,
+    fontWeight: "800",
+    letterSpacing: -1,
+    color: GlassTheme.textMain,
+  },
+  balanceUnit: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: GlassTheme.textMuted,
+  },
+  balanceNote: {
+    marginTop: 4,
+    fontSize: 12,
+    color: GlassTheme.textMuted,
+  },
+  buyBtn: {
+    height: 44,
+    paddingHorizontal: 16,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: GlassTheme.primary,
+    justifyContent: "center",
+  },
+  buyBtnText: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: "#1E7F3A",
+  },
+  premiumBox: {
+    marginTop: 14,
+    padding: 18,
+    borderRadius: 20,
+    backgroundColor: "rgba(52,199,89,0.08)",
+    borderWidth: 1,
+    borderColor: "rgba(52,199,89,0.3)",
+    gap: 10,
+  },
+  premiumHead: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  premiumTitle: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: GlassTheme.textMain,
+  },
+  premiumRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 8,
+  },
+  premiumText: {
+    flex: 1,
+    fontSize: 14,
+    lineHeight: 19,
+    color: GlassTheme.textMain,
+  },
+  premiumCta: {
+    marginTop: 4,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: GlassTheme.primary,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  premiumCtaText: {
+    fontSize: 16,
+    fontWeight: "800",
+    color: "#FFFFFF",
+  },
+  packList: {
+    borderRadius: 20,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.06)",
+    overflow: "hidden",
+  },
+  packSep: {
+    height: 1,
+    backgroundColor: "rgba(0,0,0,0.06)",
+    marginLeft: 16,
+  },
+  packRow: {
+    minHeight: 56,
+    paddingHorizontal: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  packRowPopular: {
+    backgroundColor: "rgba(52,199,89,0.08)",
+  },
+  packLeft: {
+    flex: 1,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 8,
+  },
+  packCredits: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: GlassTheme.textMain,
+  },
+  popularBadge: {
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 999,
+    backgroundColor: GlassTheme.primary,
+  },
+  popularText: {
+    fontSize: 10,
+    fontWeight: "800",
+    color: "#FFFFFF",
+    letterSpacing: 0.3,
+  },
+  packPriceText: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: GlassTheme.textMain,
+  },
   container: {
     flex: 1,
     backgroundColor: "transparent",

@@ -105,11 +105,10 @@ export default function CameraWidget({
           </ScrollView>
         ) : (
           <View style={styles.emptyState}>
-            <Ionicons
-              name="images-outline"
-              size={40}
-              color={GlassTheme.textMuted}
-            />
+            <View style={styles.emptyIcon}>
+              <Ionicons name="image-outline" size={28} color={GlassTheme.primary} />
+            </View>
+            <Text style={styles.emptyTitle}>{t("home.pickPhotoTitle")}</Text>
             <Text style={styles.emptyText}>
               {t("home.uploadPlaceholder")}
             </Text>
@@ -121,6 +120,7 @@ export default function CameraWidget({
             label={t("home.gallery")}
             icon="images-outline"
             onPress={pickFromGallery}
+            primary
           />
           <ActionButton
             label={t("home.camera")}
@@ -137,19 +137,22 @@ function ActionButton({
   label,
   icon,
   onPress,
+  primary,
 }: {
   label: string;
   icon: string;
   onPress: () => void;
+  primary?: boolean;
 }) {
+  const color = primary ? "#FFFFFF" : GlassTheme.textMain;
   return (
     <HapticButton
-      style={styles.actionButton}
+      style={[styles.actionButton, primary && styles.actionButtonPrimary]}
       onPress={onPress}
       activeOpacity={0.7}
     >
-      <Ionicons name={icon as any} size={18} color={GlassTheme.textMain} />
-      <Text style={[styles.actionLabel, { color: GlassTheme.textMain }]}>
+      <Ionicons name={icon as any} size={18} color={color} />
+      <Text style={[styles.actionLabel, { color }]}>
         {label}
       </Text>
     </HapticButton>
@@ -203,16 +206,30 @@ const styles = StyleSheet.create({
   },
   emptyState: {
     width: "100%",
-    aspectRatio: 1.2,
-    maxHeight: 220,
+    paddingVertical: 18,
+    paddingHorizontal: 12,
     justifyContent: "center",
     alignItems: "center",
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderStyle: "dashed",
-    borderColor: GlassTheme.border,
+    borderColor: "rgba(52,199,89,0.55)",
     borderRadius: GlassTheme.radiusMd,
-    backgroundColor: "rgba(0,0,0,0.02)",
-    gap: 12,
+    backgroundColor: "rgba(52,199,89,0.04)",
+    gap: 6,
+  },
+  emptyIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 16,
+    backgroundColor: "rgba(52,199,89,0.12)",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 6,
+  },
+  emptyTitle: {
+    color: GlassTheme.textMain,
+    fontSize: 17,
+    fontWeight: "700",
   },
   emptyText: {
     color: GlassTheme.textMuted,
@@ -222,21 +239,27 @@ const styles = StyleSheet.create({
   },
   buttonRow: {
     flexDirection: "row",
-    gap: 12,
-    marginTop: 16,
+    gap: 10,
+    marginTop: 14,
     marginBottom: 8,
+    alignSelf: "stretch",
+    paddingHorizontal: 4,
   },
   actionButton: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     gap: 8,
-    paddingVertical: 13,
-    paddingHorizontal: 22,
-    borderRadius: 999,
-    borderWidth: 0.5,
+    height: 48,
+    borderRadius: 14,
+    borderWidth: 1,
     borderColor: "rgba(0,0,0,0.08)",
-    backgroundColor: "#FFFFFF",
-    ...GlassTheme.cardShadow,
+    backgroundColor: "#F2F2F7",
+  },
+  actionButtonPrimary: {
+    backgroundColor: GlassTheme.primary,
+    borderColor: GlassTheme.primary,
   },
   actionLabel: {
     fontSize: 14,

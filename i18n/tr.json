@@ -57,7 +57,7 @@
     "generateText": "Metin Üret",
     "samplePrompt": "Yeni ürün lansmanı için modern ve enerjik bir metin yaz.",
     "sampleOutput": "✨ Yeni koleksiyon yayında! Stilini bir üst seviyeye taşı, farkını feed'de hissettir. #newdrop #styleinspo",
-    "uploadPlaceholder": "Dump için birden fazla fotoğraf seçebilirsiniz",
+    "uploadPlaceholder": "Birden fazla seçersen hepsine uygun tek bir başlık yazarız.",
     "gallery": "Galeri",
     "camera": "Kamera",
     "alertPermissionTitle": "İzin Gerekli",
@@ -72,7 +72,12 @@
     "alertPaymentFailureTitle": "Ödeme Başarısız",
     "alertPaymentRetry": "Lütfen tekrar deneyin.",
     "generationStarted": "Üretim başladı. Arka plana alabilirsiniz, hazır olduğunda bildirim göndereceğiz. ✨",
-    "backgroundContinues": "İşlem arka planda devam ediyor, hazır olunca bildirim alacaksın. ⏳"
+    "backgroundContinues": "İşlem arka planda devam ediyor, hazır olunca bildirim alacaksın. ⏳",
+    "greeting": "Bugün ne paylaşıyorsun?",
+    "creditsPill": "{{count}} kredi",
+    "costOneCredit": "1 kredi",
+    "generateHint": "Başlamak için yukarıdan bir fotoğraf seç.",
+    "pickPhotoTitle": "Fotoğrafını seç"
   },
   "profile": {
     "balance": "Mevcut Bakiye",
@@ -95,7 +100,18 @@
     "selectAgeRange": "Yaş Aralığını Seç",
     "purchaseDoneTitle": "Başarılı!",
     "purchaseDoneBody": "Satın alma işlemi tamamlandı, bakiyeniz güncellendi.",
-    "purchaseErrorTitle": "Satın Alma Hatası"
+    "purchaseErrorTitle": "Satın Alma Hatası",
+    "premiumMember": "Premium üye",
+    "freePlan": "Ücretsiz plan",
+    "yourCredits": "KREDİN",
+    "creditUnit": "kredi",
+    "creditNote": "Her üretim 1 kredi harcar.",
+    "buyCredits": "Kredi al",
+    "goPremium": "Premium'a geç",
+    "creditPacks": "Kredi paketleri",
+    "packCredits": "{{count}} kredi",
+    "popular": "EN ÇOK TERCİH EDİLEN",
+    "accountSection": "Hesap"
   },
   "outOfCredits": {
     "title": "Kredi Bakiyeniz Tükendi ⚡",
@@ -247,7 +263,11 @@
     "loginError": "Giriş işlemi başarısız.",
     "registerUserFailed": "Kayıt sonrası kullanıcı oluşturulamadı.",
     "registerError": "Kayıt işlemi başarısız.",
-    "socialError": "Sosyal giriş işlemi başarısız."
+    "socialError": "Sosyal giriş işlemi başarısız.",
+    "continueWithEmail": "E-posta ile devam et",
+    "termsPrefix": "Devam ederek ",
+    "termsMiddle": "'nı ve ",
+    "termsSuffix": "'nı kabul etmiş olursunuz."
   },
   "hookLab": {
     "title": "Hook Lab",
@@ -372,7 +392,17 @@
     "p3Sub": "Havalı, eğlenceli, minimalist veya profesyonel — markana ve tarzına en uygun tonu seç, fark yarat.",
     "readyTitle": "HAZIRSIN!",
     "readySub": "Yapay zeka destekli captions dünyasına adım atmaya ne dersin?",
-    "start": "HEMEN DENE"
+    "start": "Hemen dene",
+    "title": "Fotoğrafını yükle,\nbaşlığın hazır.",
+    "bullet1": "Kayıt gerekmez, hemen dene",
+    "bullet2": "İstediğin tonda, Türkçe ya da İngilizce",
+    "bullet3": "Uygun hashtag'ler de dahil",
+    "freeNote": "2 ücretsiz kredi · Kart bilgisi istemez",
+    "demoImageLabel": "Örnek fotoğraf: gün batımında göl ve dağlar",
+    "demoCaption": "Bu manzaraya filtre gerekmez. Bazı akşamlar kendini anlatır.",
+    "demoTag1": "#günbatımı",
+    "demoTag2": "#doğa",
+    "demoTag3": "#manzara"
   },
   "errors": {
     "imageUpload": "Görsel yüklenemedi, lütfen tekrar seçin.",
@@ -396,7 +426,7 @@
     "haveAccount": "Zaten hesabım var · Giriş yap",
     "tryWithoutAccount": "Kayıt olmadan dene",
     "notNow": "Şimdilik değil",
-    "registerSubtitle": "Ücretsiz hesap oluştur: başlıkların kaydedilsin ve 3 kredi hediye kazan.",
+    "registerSubtitle": "Ücretsiz bir hesap oluşturun; bugüne kadar ürettiğiniz başlıklar hesabınıza aktarılsın.",
     "gateTitle": "Önce ücretsiz hesabını oluştur",
     "gateBody": "Satın aldığın krediler ve Pro üyelik hesabına bağlanır, böylece telefon değiştirsen de kaybolmaz. Hesap oluşturana 3 kredi hediye.",
     "createAccount": "Ücretsiz hesap oluştur",
@@ -405,7 +435,12 @@
     "signOutConfirm": "Misafir olarak ürettiğin başlıklar silinecek. Saklamak için önce ücretsiz hesap oluşturabilirsin. Yine de çıkmak istiyor musun?",
     "saveTitle": "Başlıkların kaybolmasın",
     "saveBody": "Ücretsiz hesap oluştur, 3 kredi hediye.",
-    "saveCta": "Kaydet"
+    "saveCta": "Kaydet",
+    "registerTitle": "Başlıklarınızı kaydedin",
+    "bonusBanner": "Yeni hesaplara 3 kredi hediye edilir.",
+    "guestName": "Misafir",
+    "guestSub": "Başlıkların şimdilik sadece bu telefonda kayıtlı.",
+    "openAccountShort": "Hesap aç · +3"
   },
   "refine": {
     "shorter": "Daha kısa",
