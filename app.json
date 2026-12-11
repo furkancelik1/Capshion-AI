@@ -14,7 +14,7 @@
       "backgroundColor": "#F2F2F7",
       "bundleIdentifier": "com.furkan.capshion",
       "googleServicesFile": "./GoogleService-Info.plist",
-      "buildNumber": "15",
+      "buildNumber": "16",
       "infoPlist": {
         "NSCameraUsageDescription": "Capshion uses the camera so you can take the photo you want captions for.",
         "NSPhotoLibraryUsageDescription": "Capshion uses your photo library so you can pick the photos you want captions for.",
@@ -27,7 +27,7 @@
       "googleServicesFile": "./google-services.json",
       "backgroundColor": "#F2F2F7",
       "package": "com.furkan.capshion",
-      "versionCode": 47,
+      "versionCode": 49,
       "adaptiveIcon": {
         "backgroundColor": "#F2F2F7",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
