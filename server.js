@@ -95,6 +95,11 @@ const EN_ERRORS = {
   "Misafir oturumu başlatılamadı.": "Couldn't start a guest session.",
   "Başlık düzenlenemedi. Lütfen tekrar deneyin.": "Couldn't edit the caption. Please try again.",
   "Geçersiz istek.": "Invalid request.",
+  "Davet kodu bulunamadı.": "Invite code not found.",
+  "Davet kodu için önce hesap oluştur.": "Create an account first to use an invite code.",
+  "Davet kodu yalnızca yeni hesaplarda kullanılabilir.": "Invite codes can only be used on new accounts.",
+  "Kendi davet kodunu kullanamazsın.": "You can't use your own invite code.",
+  "Zaten bir davet kodu kullandın.": "You've already used an invite code.",
 };
 app.use((req, res, next) => {
   const al = (req.get("accept-language") || "").toLowerCase();
@@ -530,6 +535,9 @@ app.post("/api/auth/push-token", authenticateToken, async (req, res) => {
       return res.status(400).json({ error: "pushToken gerekli." });
     }
     await pool.query("UPDATE profiles SET push_token = $1 WHERE id = $2", [pushToken, req.userId]);
+    // Sunucudan gönderilen bildirimlerin dili için (misafir geri çağırma, davet ödülü)
+    pool.query("UPDATE profiles SET app_language = $2 WHERE id = $1", [req.userId, req.lang])
+      .catch((err) => console.error("[Push Token] Dil kaydedilemedi:", err.message));
     console.log("[Push Token] Başarıyla kaydedildi, userId:", req.userId);
     res.json({ message: "Push token kaydedildi." });
   } catch (err) {
@@ -945,6 +953,8 @@ En az 2, en fazla 4 caption üret.`, { isPerImage: false, imageCount: files.leng
         { screen: "history", post_id: postId }
       ).catch(err => console.error("[Push] Async error:", err.message));
 
+      referralHooks.onCaptionGenerated(req.userId, req.lang);
+
       try {
         if (!res.headersSent) {
           res.status(201).json({
@@ -1173,6 +1183,8 @@ En az 2, en fazla 4 caption üret.`, { isPerImage: false, imageCount: images.len
         { screen: "history", post_id: postId }
       ).catch(err => console.error("[Push] Async error:", err.message));
 
+      referralHooks.onCaptionGenerated(req.userId, req.lang);
+
       try {
         if (!res.headersSent) {
           res.status(201).json({
@@ -1211,6 +1223,10 @@ require("./routes/account").registerAccountRoutes(app, { pool, authenticateToken
 
 // ─── Başlık araçları: tek dokunuşla iyileştirme + favoriler ───
 require("./routes/captionTools").registerCaptionToolRoutes(app, { pool, authenticateToken });
+
+// ─── Arkadaşını davet et + misafir geri çağırma bildirimi ───
+const referralHooks = require("./routes/referrals").registerReferralRoutes(app, { pool, authenticateToken, sendPushNotification });
+require("./routes/guestNudge").registerGuestNudge({ pool, sendPushNotification });
 
 app.get("/health", async (req, res) => {
   const dbOk = await dbHealthCheck();

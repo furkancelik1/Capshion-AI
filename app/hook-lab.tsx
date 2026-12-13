@@ -236,7 +236,6 @@ export default function HookLabScreen() {
 
   const openPaywall = useCallback(
     (source: string) => {
-      posthog?.capture("hook_lab_paywall_view", { source });
       logAppEvent("hook_lab_paywall_view", { source });
       wentToPaywall.current = true;
       router.push("/paywall");
@@ -269,8 +268,7 @@ export default function HookLabScreen() {
       setCursor(0);
       setLiked([]);
       setPhase("swipe");
-      posthog?.capture("hook_lab_generated", { platform, unlocked: result.unlocked_count });
-      logAppEvent("hook_lab_generated", { platform });
+      logAppEvent("hook_lab_generated", { platform, unlocked: result.unlocked_count });
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) {
         Alert.alert(t("hookLab.outOfCreditsTitle"), t("hookLab.outOfCreditsBody"), [
@@ -327,8 +325,7 @@ export default function HookLabScreen() {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setCopiedIndex(v.index);
       sendFeedback(v.index, "copy");
-      posthog?.capture("hook_lab_copy", { style: v.style, platform: session?.platform ?? platform });
-      logAppEvent("hook_lab_copy", { style: v.style });
+      logAppEvent("hook_lab_copy", { style: v.style, platform: session?.platform ?? platform });
       setTimeout(() => setCopiedIndex(null), 2000);
       void recordPositiveAction("hook_lab_copy");
     } catch {

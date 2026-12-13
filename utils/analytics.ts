@@ -1,5 +1,6 @@
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { Platform } from 'react-native';
+import { posthogClient } from '../services/posthog';
 
 type AnalyticsParams = Record<string, string | number | boolean>;
 type AnalyticsModule = typeof import('@react-native-firebase/analytics');
@@ -36,6 +37,12 @@ function loadAnalytics(): AnalyticsModule | null {
  * veya istek başarısız olursa sessizce loglar, uygulamayı asla düşürmez.
  */
 export async function logAppEvent(eventName: string, params?: AnalyticsParams): Promise<void> {
+  try {
+    posthogClient?.capture(eventName, params);
+  } catch {
+    // analitik uygulamayı asla düşürmez
+  }
+
   const mod = loadAnalytics();
   if (!mod) return;
 

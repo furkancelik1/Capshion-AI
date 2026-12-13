@@ -446,6 +446,13 @@ export default function ProfileScreen() {
           style={styles.section}
         >
           <RowItem
+            icon="gift-outline"
+            label={t("profile.inviteRow")}
+            value={t("profile.inviteBadge", { count: 3 })}
+            onPress={() => router.push("/invite")}
+          />
+          <Separator />
+          <RowItem
             icon="person-outline"
             label={t("profile.ageRange")}
             value={profile?.age_range || t("profile.ageNotSet")}

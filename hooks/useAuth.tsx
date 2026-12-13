@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import i18next from 'i18next';
 import Purchases from 'react-native-purchases';
+import { usePostHog } from 'posthog-react-native';
 import { api, setToken } from '../services/api';
 import { hasPremiumEntitlement } from '../utils/revenueCat';
 import {
@@ -55,6 +56,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   // Başlangıçta true: kayıtlı oturum geri yüklenene kadar yönlendirme yapılmasın
   const [loading, setLoading] = useState(true);
+  const posthog = usePostHog();
+
+  // Analitikte olaylar kullanıcıya bağlansın; misafir hesaba dönüşünce aynı id ile is_guest=false olur
+  useEffect(() => {
+    if (!posthog || !user?.id) return;
+    posthog.identify(user.id, { is_guest: !!user.is_guest, is_premium: !!user.is_premium, app_language: i18next.language || '' });
+  }, [posthog, user?.id, user?.is_guest, user?.is_premium]);
 
   useEffect(() => {
     const restoreSession = async () => {
@@ -184,6 +192,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (authUser?.id && token) {
         const nextUser: AuthUser = { id: String(authUser.id), email: authUser.email ?? email, is_premium: false };
+        posthog?.capture('signed_up', { method: 'email', from_guest: !!user?.is_guest });
         setToken(token);
         setUser(nextUser);
         await persistSession(token, nextUser);
@@ -244,6 +253,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           email: authUser.email ?? email ?? '',
           is_premium: false,
         };
+        posthog?.capture('social_auth_completed', { provider, from_guest: !!user?.is_guest });
         setToken(token);
         setUser(nextUser);
         await persistSession(token, nextUser);
@@ -297,6 +307,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = () => {
+    posthog?.reset();
     setToken(null);
     setUser(null);
     persistSession(null, null);

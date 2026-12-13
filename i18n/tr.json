@@ -110,8 +110,10 @@
     "goPremium": "Premium'a geç",
     "creditPacks": "Kredi paketleri",
     "packCredits": "{{count}} kredi",
-    "popular": "EN ÇOK TERCİH EDİLEN",
-    "accountSection": "Hesap"
+    "popular": "ÖNERİLEN",
+    "accountSection": "Hesap",
+    "inviteRow": "Arkadaşını davet et",
+    "inviteBadge": "+{{count}} kredi"
   },
   "outOfCredits": {
     "title": "Kredi Bakiyeniz Tükendi ⚡",
@@ -366,7 +368,7 @@
     "creditsSection": "Kredi Takviyesi",
     "creditsSectionSub": "Abonelik olmadan tek seferlik kredi satın al.",
     "noCreditPacks": "Şu anda kredi paketi bulunamadı.",
-    "popular": "POPÜLER",
+    "popular": "ÖNERİLEN",
     "creditUnit": "kredi",
     "restore": "Satın Almayı Geri Yükle",
     "disclaimer": "Capshion Pro aylık otomatik yenilenen bir aboneliktir. Ücret, satın alma onayında {{account}} hesabından tahsil edilir. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse aynı fiyatla otomatik yenilenir. Aboneliğini {{store}} hesap ayarlarından yönetebilir ve iptal edebilirsin. Kredi paketleri tek seferliktir ve süresi dolmaz.",
@@ -470,5 +472,31 @@
     "rateApp": "Uygulamayı puanla",
     "legal": "Yasal",
     "open": "Ayarlar"
+  },
+  "invite": {
+    "title": "Arkadaşını davet et",
+    "heroTitle": "Davet et, ikiniz de kazanın",
+    "heroBody": "Arkadaşın kodunla {{count}} kredi kazanır. İlk başlığını oluşturduğunda sen de {{count}} kredi kazanırsın.",
+    "yourCode": "Davet kodun",
+    "copy": "Kopyala",
+    "copied": "Kod kopyalandı",
+    "share": "Davet et",
+    "shareMessage": "Fotoğraflarıma başlık ve hashtag yazmak için Capshion AI kullanıyorum. Kayıt olduktan sonra Profil → Arkadaşını davet et kısmına {{code}} kodunu gir, {{count}} kredi hediye: {{url}}",
+    "statsInvited": "Davet edilen",
+    "statsEarned": "Kazanılan kredi",
+    "howTitle": "Nasıl çalışır?",
+    "how1": "Kodunu arkadaşınla paylaş.",
+    "how2": "Arkadaşın hesap açıp kodu girer, {{count}} kredi kazanır.",
+    "how3": "İlk başlığını oluşturunca sana da {{count}} kredi eklenir.",
+    "haveCode": "Davet kodun var mı?",
+    "codePlaceholder": "Kodu gir",
+    "apply": "Uygula",
+    "redeemed": "{{count}} kredi hesabına eklendi 🎉",
+    "redeemHint": "Yeni hesaplar ilk 7 gün içinde bir davet kodu kullanabilir.",
+    "capNote": "En fazla {{count}} davet için kredi kazanabilirsin.",
+    "guestTitle": "Davet etmek için hesap aç",
+    "guestBody": "Ücretsiz hesap açınca {{bonus}} kredi hediye ve sana özel davet kodun hazır olur.",
+    "guestCta": "Hesap oluştur",
+    "loadError": "Davet bilgileri yüklenemedi."
   }
 }

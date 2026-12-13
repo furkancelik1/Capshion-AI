@@ -12,3 +12,9 @@ export const STORE_REVIEW_URL = Platform.select({
   android: `market://details?id=${ANDROID_PACKAGE}`,
   default: `https://apps.apple.com/app/id${IOS_APP_ID}`,
 });
+
+/** Davet mesajında paylaşılan herkese açık mağaza sayfası (paylaşanın platformuna göre) */
+export const STORE_PAGE_URL = Platform.select({
+  android: `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`,
+  default: `https://apps.apple.com/app/id${IOS_APP_ID}`,
+});

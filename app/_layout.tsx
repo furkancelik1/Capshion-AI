@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import { LogBox, Platform, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { PostHogProvider } from "posthog-react-native";
+import { posthogClient } from "../services/posthog";
 import Purchases from "react-native-purchases";
 import AnimatedBackground from "../components/AnimatedBackground";
 import AnimatedSplashScreen from "../components/AnimatedSplashScreen";
@@ -143,6 +144,11 @@ function RootLayoutNav() {
         setLastNavigationTimestamp(Date.now());
         await new Promise((resolve) => setTimeout(resolve, 800));
         router.push("/(tabs)/history");
+      } else if (data?.screen === "register" || data?.screen === "invite") {
+        // Misafir geri çağırma → kayıt; davet ödülü → davet ekranı
+        setLastNavigationTimestamp(Date.now());
+        await new Promise((resolve) => setTimeout(resolve, 800));
+        router.push(data.screen === "register" ? "/(auth)/register" : "/invite");
       }
       },
     );
@@ -209,8 +215,6 @@ function RootLayoutNav() {
   );
 }
 
-const POSTHOG_API_KEY = process.env.EXPO_PUBLIC_POSTHOG_API_KEY;
-const POSTHOG_HOST = process.env.EXPO_PUBLIC_POSTHOG_HOST;
 
 export default function RootLayout() {
   useEffect(() => {
@@ -249,15 +253,8 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       {/* PostHog boş anahtarla fırlatır; anahtar yoksa provider atlanır, usePostHog() undefined döner */}
-      {POSTHOG_API_KEY ? (
-        <PostHogProvider
-          apiKey={POSTHOG_API_KEY}
-          debug={__DEV__}
-          options={{
-            host: POSTHOG_HOST || "https://eu.i.posthog.com",
-            flushAt: __DEV__ ? 1 : 20,
-          }}
-        >
+      {posthogClient ? (
+        <PostHogProvider client={posthogClient} debug={__DEV__}>
           {app}
         </PostHogProvider>
       ) : (

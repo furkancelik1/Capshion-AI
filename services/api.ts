@@ -50,6 +50,17 @@ export type RefineResponse = {
   free_refines_left: number | null;
 };
 
+export interface ReferralInfo {
+  code: string | null;
+  is_guest: boolean;
+  invited: number;
+  rewarded: number;
+  reward: number;
+  cap?: number;
+  redeemed: boolean;
+  can_redeem: boolean;
+}
+
 class ApiError extends Error {
   status: number;
 
@@ -377,6 +388,14 @@ export const api = {
     request<{ id: string; is_favorite: boolean }>(`/captions/${captionId}/favorite`, {
       method: 'PATCH',
       body: JSON.stringify({ favorite }),
+    }),
+
+  getReferral: () => request<ReferralInfo>('/referral'),
+
+  redeemReferral: (code: string) =>
+    request<{ credits: number; reward: number }>('/referral/redeem', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
     }),
 
   deleteCaption: (captionId: string) =>

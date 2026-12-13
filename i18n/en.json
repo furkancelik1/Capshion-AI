@@ -112,8 +112,10 @@
     "creditPacks": "Credit packs",
     "packCredits_one": "{{count}} credit",
     "packCredits_other": "{{count}} credits",
-    "popular": "MOST POPULAR",
-    "accountSection": "Account"
+    "popular": "RECOMMENDED",
+    "accountSection": "Account",
+    "inviteRow": "Invite friends",
+    "inviteBadge": "+{{count}} credits"
   },
   "outOfCredits": {
     "title": "Out of Credits ⚡",
@@ -369,7 +371,7 @@
     "creditsSection": "Credit Top-Up",
     "creditsSectionSub": "Buy one-time credits without a subscription.",
     "noCreditPacks": "No credit packs available right now.",
-    "popular": "POPULAR",
+    "popular": "RECOMMENDED",
     "creditUnit": "credits",
     "restore": "Restore Purchases",
     "disclaimer": "Capshion Pro is a monthly auto-renewing subscription. Payment is charged to your {{account}} account at confirmation of purchase. The subscription renews automatically at the same price unless cancelled at least 24 hours before the end of the current period. You can manage and cancel your subscription in your {{store}} account settings. Credit packs are one-time purchases and never expire.",
@@ -473,5 +475,31 @@
     "rateApp": "Rate the app",
     "legal": "Legal",
     "open": "Settings"
+  },
+  "invite": {
+    "title": "Invite friends",
+    "heroTitle": "Invite a friend, you both earn",
+    "heroBody": "Your friend gets {{count}} credits with your code. When they create their first caption, you get {{count}} credits too.",
+    "yourCode": "Your invite code",
+    "copy": "Copy",
+    "copied": "Code copied",
+    "share": "Invite",
+    "shareMessage": "I use Capshion AI to write captions and hashtags for my photos. After signing up, go to Profile → Invite friends and enter {{code}} to get {{count}} free credits: {{url}}",
+    "statsInvited": "Invited",
+    "statsEarned": "Credits earned",
+    "howTitle": "How it works",
+    "how1": "Share your code with a friend.",
+    "how2": "They create an account, enter the code and get {{count}} credits.",
+    "how3": "When they create their first caption, you get {{count}} credits.",
+    "haveCode": "Have an invite code?",
+    "codePlaceholder": "Enter code",
+    "apply": "Apply",
+    "redeemed": "{{count}} credits added to your account 🎉",
+    "redeemHint": "New accounts can use one invite code within their first 7 days.",
+    "capNote": "You can earn credits for up to {{count}} invites.",
+    "guestTitle": "Create an account to invite",
+    "guestBody": "Sign up for free to get {{bonus}} bonus credits and your own invite code.",
+    "guestCta": "Create account",
+    "loadError": "Couldn't load your invite details."
   }
 }
