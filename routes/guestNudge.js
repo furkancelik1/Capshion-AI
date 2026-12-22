@@ -8,7 +8,7 @@
 // 26 saat geniş olduğu için ertesi uygun tikte gider.
 //
 // Aynı zamanlayıcı ikinci bir iş de yapar: uygulamayı açıp (misafir ya da kayıtlı)
-// 20–48 saat içinde hiç başlık üretmeyen herkese tek seferlik "ilk başlığın 10 saniye" hatırlatması.
+// 20–48 saat içinde hiç başlık üretmeyen herkese tek seferlik "ilk başlığın bir dokunuş uzağında" hatırlatması.
 //
 // Ortam değişkeni: GUEST_NUDGE_ENABLED=false → kapatır (varsayılan açık).
 
@@ -38,12 +38,12 @@ function activationMessage(lang, credits) {
   const n = Math.max(Number(credits) || 0, 1);
   if (lang === "en") {
     return {
-      title: "Your first caption takes 10 seconds ✨",
+      title: "Your first caption is one tap away ✨",
       body: `Pick a photo and your ${n} free credit${n === 1 ? "" : "s"} turn it into a caption and hashtags.`,
     };
   }
   return {
-    title: "İlk başlığın 10 saniye sürer ✨",
+    title: "İlk başlığın bir dokunuş uzağında ✨",
     body: `Bir fotoğraf seç, ${n} ücretsiz kredinle başlık ve hashtag'ler hazır.`,
   };
 }
