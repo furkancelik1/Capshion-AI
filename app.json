@@ -29,7 +29,7 @@
       "package": "com.furkan.capshion",
       "versionCode": 50,
       "adaptiveIcon": {
-        "backgroundColor": "#F2F2F7",
+        "backgroundColor": "#1E1040",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -70,8 +70,8 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/images/icon.png",
-          "color": "#0A84FF",
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#8B5CF6",
           "sounds": [
             "./assets/sounds/capshion_sound.wav"
           ]
