@@ -7,6 +7,9 @@
 // Türkçe kullanıcılara İstanbul saatiyle gece (22:00–09:00) gönderilmez; pencere
 // 26 saat geniş olduğu için ertesi uygun tikte gider.
 //
+// Aynı zamanlayıcı ikinci bir iş de yapar: uygulamayı açıp (misafir ya da kayıtlı)
+// 20–48 saat içinde hiç başlık üretmeyen herkese tek seferlik "ilk başlığın 10 saniye" hatırlatması.
+//
 // Ortam değişkeni: GUEST_NUDGE_ENABLED=false → kapatır (varsayılan açık).
 
 const BONUS = 3;
@@ -28,6 +31,20 @@ function nudgeMessage(lang) {
   return {
     title: "Başlıkların seni bekliyor ✨",
     body: `Ücretsiz hesap aç, ${BONUS} kredi hediye. Başlıkların da kaybolmasın.`,
+  };
+}
+
+function activationMessage(lang, credits) {
+  const n = Math.max(Number(credits) || 0, 1);
+  if (lang === "en") {
+    return {
+      title: "Your first caption takes 10 seconds ✨",
+      body: `Pick a photo and your ${n} free credit${n === 1 ? "" : "s"} turn it into a caption and hashtags.`,
+    };
+  }
+  return {
+    title: "İlk başlığın 10 saniye sürer ✨",
+    body: `Bir fotoğraf seç, ${n} ücretsiz kredinle başlık ve hashtag'ler hazır.`,
   };
 }
 
@@ -61,7 +78,36 @@ function createGuestNudge({ pool, sendPushNotification, now = () => new Date() }
       }
     }
     if (sent) console.log(`[GuestNudge] ${sent} misafire bildirim gönderildi.`);
-    return sent;
+
+    // ── Aktivasyon: hesap/misafir oturumu açıp 20–48 saat içinde HİÇ başlık üretmeyenler ──
+    const idle = await pool.query(
+      `SELECT p.id, p.app_language, p.credits
+         FROM profiles p
+        WHERE p.push_token IS NOT NULL AND p.activation_nudge_at IS NULL
+          AND p.credits > 0
+          AND p.created_at BETWEEN now() - interval '48 hours' AND now() - interval '20 hours'
+          AND ($1::boolean = false OR p.app_language = 'en')
+          AND NOT EXISTS (SELECT 1 FROM generated_captions g WHERE g.user_id = p.id)
+        LIMIT 500`,
+      [quietTR],
+    );
+    let activated = 0;
+    for (const row of idle.rows) {
+      const claim = await pool.query(
+        "UPDATE profiles SET activation_nudge_at = now() WHERE id = $1 AND activation_nudge_at IS NULL RETURNING id",
+        [row.id],
+      );
+      if (!claim.rowCount) continue;
+      const msg = activationMessage(row.app_language, row.credits);
+      try {
+        await sendPushNotification(row.id, msg.title, msg.body, { type: "activation_nudge", screen: "home" });
+        activated++;
+      } catch (err) {
+        console.error("[ActivationNudge] Gönderim hatası:", err.message);
+      }
+    }
+    if (activated) console.log(`[ActivationNudge] ${activated} kullanıcıya ilk başlık hatırlatması gönderildi.`);
+    return sent + activated;
   }
 
   let timer = null;
@@ -81,6 +127,7 @@ function registerGuestNudge({ pool, sendPushNotification }) {
   (async () => {
     try {
       await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS guest_nudge_at TIMESTAMPTZ");
+      await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS activation_nudge_at TIMESTAMPTZ");
       await pool.query("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS app_language TEXT");
       if (process.env.GUEST_NUDGE_ENABLED !== "false") nudge.start();
     } catch (err) {
@@ -90,4 +137,4 @@ function registerGuestNudge({ pool, sendPushNotification }) {
   return nudge;
 }
 
-module.exports = { registerGuestNudge, _test: { createGuestNudge, nudgeMessage, istanbulHour } };
+module.exports = { registerGuestNudge, _test: { createGuestNudge, nudgeMessage, activationMessage, istanbulHour } };
