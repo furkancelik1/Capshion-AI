@@ -31,6 +31,16 @@ import Purchases from "react-native-purchases";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { upper } from "@/utils/upper";
 
+/** Her dil kendi adıyla gösterilir */
+const LANGUAGE_NAMES: Record<string, string> = {
+  tr: "Türkçe",
+  en: "English",
+  es: "Español",
+  pt: "Português",
+  fr: "Français",
+  ru: "Русский",
+};
+
 function SectionHeader({ title }: { title: string }) {
   return <Text style={styles.sectionHeader}>{upper(title)}</Text>;
 }
@@ -91,6 +101,7 @@ export default function SettingsScreen() {
   const { data: daily, savePreferences } = useDailyRitual();
 
   const [showFeedback, setShowFeedback] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const [savingNotif, setSavingNotif] = useState(false);
   const [notifPermission, setNotifPermission] = useState<"granted" | "denied" | "undetermined">("undetermined");
@@ -191,27 +202,35 @@ export default function SettingsScreen() {
           <Row
             icon="language-outline"
             label={t("profile.language")}
+            onPress={() => setLangOpen((v) => !v)}
             right={
-              <View style={styles.langToggle}>
-                {SUPPORTED_LANGUAGES.map((lng) => {
-                  const active = currentLang === lng;
-                  return (
-                    <TouchableOpacity
-                      key={lng}
-                      style={[styles.langChip, active && styles.langChipActive]}
-                      onPress={() => i18n.changeLanguage(lng)}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: active }}
-                    >
-                      <Text style={[styles.langChipText, active && styles.langChipTextActive]}>
-                        {lng.toUpperCase()}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
+              <View style={styles.langValue}>
+                <Text style={styles.langValueText}>{LANGUAGE_NAMES[currentLang] ?? currentLang}</Text>
+                <Ionicons name={langOpen ? "chevron-up" : "chevron-down"} size={16} color="#C7C7CC" />
               </View>
             }
           />
+          {langOpen &&
+            SUPPORTED_LANGUAGES.map((lng) => {
+              const active = currentLang === lng;
+              return (
+                <TouchableOpacity
+                  key={lng}
+                  style={styles.langOption}
+                  onPress={() => {
+                    i18n.changeLanguage(lng);
+                    setLangOpen(false);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                >
+                  <Text style={[styles.langOptionText, active && styles.langOptionTextActive]}>
+                    {LANGUAGE_NAMES[lng]}
+                  </Text>
+                  {active && <Ionicons name="checkmark" size={18} color={GlassTheme.primary} />}
+                </TouchableOpacity>
+              );
+            })}
           {DAILY_RITUAL_ENABLED && daily && (
             <>
               <Separator />
@@ -375,29 +394,29 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     color: GlassTheme.textMain,
   },
-  langToggle: {
+  langValue: {
     flexDirection: "row",
+    alignItems: "center",
     gap: 6,
   },
-  langChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 999,
-    borderWidth: 0.5,
-    borderColor: "rgba(0,0,0,0.08)",
-    backgroundColor: "#FFFFFF",
-  },
-  langChipActive: {
-    borderColor: GlassTheme.primary,
-    backgroundColor: "rgba(52,199,89,0.12)",
-  },
-  langChipText: {
-    fontSize: 12,
-    fontWeight: "700",
-    letterSpacing: 0.5,
+  langValueText: {
+    fontSize: 15,
     color: GlassTheme.textMuted,
   },
-  langChipTextActive: {
+  langOption: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 12,
+    paddingLeft: 60,
+    paddingRight: 16,
+  },
+  langOptionText: {
+    fontSize: 16,
+    color: GlassTheme.textMain,
+  },
+  langOptionTextActive: {
+    fontWeight: "600",
     color: GlassTheme.primary,
   },
   footnote: {

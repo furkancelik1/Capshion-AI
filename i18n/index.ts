@@ -4,7 +4,9 @@ import i18next from "i18next";
 import { initReactI18next } from "react-i18next";
 import en from "./en.json";
 import es from "./es.json";
+import fr from "./fr.json";
 import pt from "./pt.json";
+import ru from "./ru.json";
 import tr from "./tr.json";
 
 const resources = {
@@ -12,10 +14,12 @@ const resources = {
   tr: { translation: tr },
   es: { translation: es },
   pt: { translation: pt },
+  fr: { translation: fr },
+  ru: { translation: ru },
 } as const;
 
 /** Uygulamanın desteklediği diller (Ayarlar'daki sırayla). */
-export const SUPPORTED_LANGUAGES = ["tr", "en", "es", "pt"] as const;
+export const SUPPORTED_LANGUAGES = ["tr", "en", "es", "pt", "fr", "ru"] as const;
 export type AppLanguage = (typeof SUPPORTED_LANGUAGES)[number];
 const isSupported = (l: string): l is AppLanguage => (SUPPORTED_LANGUAGES as readonly string[]).includes(l);
 

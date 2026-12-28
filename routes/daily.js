@@ -28,8 +28,8 @@ const NICHES = {
   evcil: "Evcil hayvan",
 };
 const NICHE_IDS = Object.keys(NICHES);
-const LANGS = new Set(["tr", "en", "es", "pt"]);
-const IDEA_LANG = { en: "English", es: "Latin American Spanish", pt: "Brazilian Portuguese" };
+const LANGS = new Set(["tr", "en", "es", "pt", "fr", "ru"]);
+const IDEA_LANG = { en: "English", es: "Latin American Spanish", pt: "Brazilian Portuguese", fr: "French", ru: "Russian" };
 
 // ── Tarih yardımcıları (İstanbul) ─────────────────────────────────────────
 function istanbulNow(date = new Date()) {
@@ -263,6 +263,8 @@ function createScheduler({ pool, sendPushNotification, getOrCreateIdea, now = ()
         en: [`🔥 Keep your ${n}-day streak`, `One post today makes it ${n + 1}.`],
         es: [`🔥 No pierdas tu racha de ${n} días`, `Una publicación hoy y llegas a ${n + 1}.`],
         pt: [`🔥 Não perca sua sequência de ${n} dias`, `Um post hoje e você chega a ${n + 1}.`],
+        fr: [`🔥 Ne perds pas ta série de ${n} jours`, `Une publication aujourd'hui et tu passes à ${n + 1}.`],
+        ru: [`🔥 Не прерывайте серию: дней подряд — ${n}`, `Один пост сегодня — и будет ${n + 1}.`],
       }[row.language] || [`🔥 ${n} günlük serin bozulmasın`, `Bugün bir paylaşım hazırla, serin ${n + 1} olsun.`];
       await sendPushNotification(
         row.user_id,

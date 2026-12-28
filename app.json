@@ -128,7 +128,9 @@
       "en": "./languages/en.json",
       "tr": "./languages/tr.json",
       "es": "./languages/es.json",
-      "pt": "./languages/pt.json"
+      "pt": "./languages/pt.json",
+      "fr": "./languages/fr.json",
+      "ru": "./languages/ru.json"
     }
   }
 }

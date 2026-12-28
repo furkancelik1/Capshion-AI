@@ -65,7 +65,7 @@ if (!fs.existsSync("uploads")) fs.mkdirSync("uploads");
 
 const app = express();
 app.set('trust proxy', 1);
-// Uygulama dili Accept-Language ile gelir; hata mesajları kullanıcının diline çevrilir (tr, en, es, pt)
+// Uygulama dili Accept-Language ile gelir; hata mesajları kullanıcının diline çevrilir (tr, en, es, pt, fr, ru)
 const EN_ERRORS = {
   "Çok fazla istek. Lütfen daha sonra tekrar deneyin.": "Too many requests. Please try again later.",
   "E-posta ve şifre zorunludur.": "Email and password are required.",
@@ -102,7 +102,13 @@ const EN_ERRORS = {
   "Zaten bir davet kodu kullandın.": "You've already used an invite code.",
 };
 const serverStrings = require("./routes/serverStrings");
-const LOCALIZED_ERRORS = { en: EN_ERRORS, es: serverStrings.ES_ERRORS, pt: serverStrings.PT_ERRORS };
+const LOCALIZED_ERRORS = {
+  en: EN_ERRORS,
+  es: serverStrings.ES_ERRORS,
+  pt: serverStrings.PT_ERRORS,
+  fr: serverStrings.FR_ERRORS,
+  ru: serverStrings.RU_ERRORS,
+};
 app.use((req, res, next) => {
   req.lang = serverStrings.langFromHeader(req.get("accept-language"));
   const table = LOCALIZED_ERRORS[req.lang];

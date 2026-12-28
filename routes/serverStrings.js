@@ -1,4 +1,4 @@
-// ─── Sunucu tarafı çeviriler (İspanyolca, Portekizce) ──────────────────────
+// ─── Sunucu tarafı çeviriler (İspanyolca, Portekizce, Fransızca, Rusça) ────
 // Hata mesajları kodda Türkçe yazılır; Accept-Language'e göre bu tablolarla çevrilir.
 // İngilizce tablo server.js içindeki EN_ERRORS'tır.
 
@@ -74,11 +74,83 @@ const PT_ERRORS = {
   "Zaten bir davet kodu kullandın.": "Você já usou um código de convite.",
 };
 
-/** Accept-Language → uygulamanın dillerinden biri (tr, en, es, pt). Bilinmeyen diller İngilizce. */
+const FR_ERRORS = {
+  "Çok fazla istek. Lütfen daha sonra tekrar deneyin.": "Trop de requêtes. Réessaie plus tard.",
+  "E-posta ve şifre zorunludur.": "L'e-mail et le mot de passe sont obligatoires.",
+  "Şifre en az 6 karakter olmalıdır.": "Le mot de passe doit contenir au moins 6 caractères.",
+  "Bu e-posta adresi zaten kayıtlı.": "Cet e-mail est déjà utilisé.",
+  "Sunucu hatası. Lütfen daha sonra tekrar deneyin.": "Erreur du serveur. Réessaie plus tard.",
+  "E-posta veya şifre hatalı.": "E-mail ou mot de passe incorrect.",
+  "Sağlayıcı veya kimlik bilgisi eksik.": "Fournisseur ou identifiants manquants.",
+  "Giriş doğrulanamadı. Lütfen tekrar deneyin.": "Impossible de vérifier la connexion. Réessaie.",
+  "Profil bulunamadı.": "Profil introuvable.",
+  "Sunucu hatası.": "Erreur du serveur.",
+  "Satın alma senkronize edilemedi.": "Impossible de synchroniser ton achat.",
+  "En az bir görsel gereklidir.": "Au moins une image est requise.",
+  "En az bir görsel (base64) gereklidir.": "Au moins une image est requise.",
+  "Kullanıcı bulunamadı.": "Utilisateur introuvable.",
+  "Yetersiz kredi. Lütfen kredi yükleyin.": "Crédits insuffisants. Recharge tes crédits.",
+  "Altyazı oluşturulamadı.": "Impossible de générer les légendes.",
+  "Hesap bulunamadı.": "Compte introuvable.",
+  "Apple ile yeniden doğrulama gerekiyor.": "Reconnecte-toi avec Apple pour continuer.",
+  "Hesap silinemedi. Lütfen tekrar dene.": "Impossible de supprimer ton compte. Réessaie.",
+  "Geçersiz görsel verisi.": "Données d'image invalides.",
+  "Şu anda açıklama oluşturulamadı. Lütfen tekrar dene.": "Impossible de générer des légendes pour le moment. Réessaie.",
+  "Geçersiz oturum.": "Session invalide.",
+  "Oturum bulunamadı.": "Session introuvable.",
+  "Geçersiz geri bildirim.": "Avis invalide.",
+  "Geçersiz tercih.": "Préférence invalide.",
+  "Misafir oturumu başlatılamadı.": "Impossible de démarrer la session invité.",
+  "Başlık düzenlenemedi. Lütfen tekrar deneyin.": "Impossible de modifier la légende. Réessaie.",
+  "Geçersiz istek.": "Requête invalide.",
+  "Davet kodu bulunamadı.": "Code d'invitation introuvable.",
+  "Davet kodu için önce hesap oluştur.": "Crée d'abord un compte pour utiliser un code d'invitation.",
+  "Davet kodu yalnızca yeni hesaplarda kullanılabilir.": "Les codes d'invitation ne sont valables que pour les nouveaux comptes.",
+  "Kendi davet kodunu kullanamazsın.": "Tu ne peux pas utiliser ton propre code d'invitation.",
+  "Zaten bir davet kodu kullandın.": "Tu as déjà utilisé un code d'invitation.",
+};
+
+const RU_ERRORS = {
+  "Çok fazla istek. Lütfen daha sonra tekrar deneyin.": "Слишком много запросов. Попробуйте позже.",
+  "E-posta ve şifre zorunludur.": "Укажите эл. почту и пароль.",
+  "Şifre en az 6 karakter olmalıdır.": "Пароль должен содержать не менее 6 символов.",
+  "Bu e-posta adresi zaten kayıtlı.": "Эта эл. почта уже зарегистрирована.",
+  "Sunucu hatası. Lütfen daha sonra tekrar deneyin.": "Ошибка сервера. Попробуйте позже.",
+  "E-posta veya şifre hatalı.": "Неверная эл. почта или пароль.",
+  "Sağlayıcı veya kimlik bilgisi eksik.": "Не указан провайдер или данные для входа.",
+  "Giriş doğrulanamadı. Lütfen tekrar deneyin.": "Не удалось подтвердить вход. Попробуйте снова.",
+  "Profil bulunamadı.": "Профиль не найден.",
+  "Sunucu hatası.": "Ошибка сервера.",
+  "Satın alma senkronize edilemedi.": "Не удалось синхронизировать покупку.",
+  "En az bir görsel gereklidir.": "Нужно хотя бы одно изображение.",
+  "En az bir görsel (base64) gereklidir.": "Нужно хотя бы одно изображение.",
+  "Kullanıcı bulunamadı.": "Пользователь не найден.",
+  "Yetersiz kredi. Lütfen kredi yükleyin.": "Недостаточно кредитов. Пополните баланс.",
+  "Altyazı oluşturulamadı.": "Не удалось создать подписи.",
+  "Hesap bulunamadı.": "Аккаунт не найден.",
+  "Apple ile yeniden doğrulama gerekiyor.": "Чтобы продолжить, снова войдите через Apple.",
+  "Hesap silinemedi. Lütfen tekrar dene.": "Не удалось удалить аккаунт. Попробуйте снова.",
+  "Geçersiz görsel verisi.": "Неверные данные изображения.",
+  "Şu anda açıklama oluşturulamadı. Lütfen tekrar dene.": "Сейчас не удалось создать подписи. Попробуйте снова.",
+  "Geçersiz oturum.": "Недействительная сессия.",
+  "Oturum bulunamadı.": "Сессия не найдена.",
+  "Geçersiz geri bildirim.": "Недопустимый отзыв.",
+  "Geçersiz tercih.": "Недопустимая настройка.",
+  "Misafir oturumu başlatılamadı.": "Не удалось начать гостевую сессию.",
+  "Başlık düzenlenemedi. Lütfen tekrar deneyin.": "Не удалось изменить подпись. Попробуйте снова.",
+  "Geçersiz istek.": "Недопустимый запрос.",
+  "Davet kodu bulunamadı.": "Код приглашения не найден.",
+  "Davet kodu için önce hesap oluştur.": "Чтобы использовать код приглашения, сначала создайте аккаунт.",
+  "Davet kodu yalnızca yeni hesaplarda kullanılabilir.": "Коды приглашения можно использовать только в новых аккаунтах.",
+  "Kendi davet kodunu kullanamazsın.": "Нельзя использовать собственный код приглашения.",
+  "Zaten bir davet kodu kullandın.": "Вы уже использовали код приглашения.",
+};
+
+/** Accept-Language → uygulamanın dillerinden biri (tr, en, es, pt, fr, ru). Bilinmeyen diller İngilizce. */
 function langFromHeader(header) {
   const al = String(header || "").toLowerCase();
   if (!al) return "tr";
-  for (const l of ["tr", "es", "pt", "en"]) if (al.startsWith(l)) return l;
+  for (const l of ["tr", "es", "pt", "fr", "ru", "en"]) if (al.startsWith(l)) return l;
   return "en";
 }
 
@@ -100,8 +172,10 @@ function captionsReadyPush(lang) {
     case "tr": return { title: "Başlıkların Hazır! ✨", body: "Yapay zeka harika içerikler üretti. İncelemek için dokun!" };
     case "es": return { title: "¡Tus descripciones están listas! ✨", body: "Toca para ver lo que escribimos para ti." };
     case "pt": return { title: "Suas legendas estão prontas! ✨", body: "Toque para ver o que escrevemos para você." };
+    case "fr": return { title: "Tes légendes sont prêtes ! ✨", body: "Touche pour voir ce qu'on a écrit pour toi." };
+    case "ru": return { title: "Ваши подписи готовы! ✨", body: "Нажмите, чтобы посмотреть, что мы написали." };
     default: return { title: "Your captions are ready! ✨", body: "Tap to see what we wrote for you." };
   }
 }
 
-module.exports = { ES_ERRORS, PT_ERRORS, langFromHeader, LANG_NAMES, captionsReadyPush };
+module.exports = { ES_ERRORS, PT_ERRORS, FR_ERRORS, RU_ERRORS, langFromHeader, LANG_NAMES, captionsReadyPush };

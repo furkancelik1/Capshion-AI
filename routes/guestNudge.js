@@ -28,6 +28,18 @@ function nudgeMessage(lang) {
       body: `Crea una cuenta gratis y recibe ${BONUS} créditos de regalo. Tus descripciones quedan guardadas.`,
     };
   }
+  if (lang === "fr") {
+    return {
+      title: "Tes légendes t'attendent ✨",
+      body: `Crée un compte gratuit et reçois ${BONUS} crédits offerts. Tes légendes restent enregistrées.`,
+    };
+  }
+  if (lang === "ru") {
+    return {
+      title: "Ваши подписи ждут вас ✨",
+      body: `Создайте бесплатный аккаунт и получите ${BONUS} бонусных кредита. Подписи сохранятся.`,
+    };
+  }
   if (lang === "pt") {
     return {
       title: "Suas legendas estão esperando ✨",
@@ -52,6 +64,18 @@ function activationMessage(lang, credits) {
     return {
       title: "Tu primera descripción está a un toque ✨",
       body: `Elige una foto y con ${n === 1 ? "tu crédito gratis" : `tus ${n} créditos gratis`} tendrás descripción y hashtags.`,
+    };
+  }
+  if (lang === "fr") {
+    return {
+      title: "Ta première légende est à un geste ✨",
+      body: `Choisis une photo : avec ${n === 1 ? "ton crédit gratuit" : `tes ${n} crédits gratuits`}, légende et hashtags sont prêts.`,
+    };
+  }
+  if (lang === "ru") {
+    return {
+      title: "Первая подпись — в одно касание ✨",
+      body: "Выберите фото, и бесплатные кредиты превратят его в подпись с хештегами.",
     };
   }
   if (lang === "pt") {

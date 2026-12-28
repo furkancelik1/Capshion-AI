@@ -118,6 +118,8 @@ function registerReferralRoutes(app, { pool, authenticateToken, sendPushNotifica
         en: [`🎉 +${REWARD} credits`, "A friend you invited created their first caption."],
         es: [`🎉 +${REWARD} créditos`, "Un amigo que invitaste creó su primera descripción."],
         pt: [`🎉 +${REWARD} créditos`, "Um amigo que você convidou criou a primeira legenda."],
+        fr: [`🎉 +${REWARD} crédits`, "Un ami que tu as invité a créé sa première légende."],
+        ru: [`🎉 +${REWARD} кредита`, "Приглашённый вами друг создал первую подпись."],
       }[lang.rows[0]?.app_language || "tr"] || [`🎉 +${REWARD} credits`, "A friend you invited created their first caption."];
       sendPushNotification(
         referrerId,
@@ -131,7 +133,7 @@ function registerReferralRoutes(app, { pool, authenticateToken, sendPushNotifica
 
   async function onCaptionGenerated(userId, lang) {
     try {
-      if (["tr", "en", "es", "pt"].includes(lang)) {
+      if (["tr", "en", "es", "pt", "fr", "ru"].includes(lang)) {
         await pool.query(
           "UPDATE profiles SET app_language = $2 WHERE id = $1 AND app_language IS DISTINCT FROM $2",
           [userId, lang],

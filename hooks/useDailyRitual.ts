@@ -12,7 +12,7 @@ export const DAILY_RITUAL_ENABLED = __DEV__ || process.env.EXPO_PUBLIC_DAILY_RIT
 // Günlük fikir dili = uygulama dili (desteklenmeyen bir dil gelirse İngilizce)
 const lang = () => {
   const l = (i18next.language || "en").slice(0, 2);
-  return ["tr", "en", "es", "pt"].includes(l) ? l : "en";
+  return ["tr", "en", "es", "pt", "fr", "ru"].includes(l) ? l : "en";
 };
 
 async function syncLocalReminderFlag(on: boolean) {

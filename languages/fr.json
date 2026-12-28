@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Capshion utilise l'appareil photo pour que tu puisses prendre la photo pour laquelle tu veux une légende.",
+    "NSPhotoLibraryUsageDescription": "Capshion utilise ta photothèque pour que tu puisses choisir les photos pour lesquelles tu veux des légendes.",
+    "NSUserTrackingUsageDescription": "Cette autorisation sert uniquement à afficher des publicités plus pertinentes. Toutes les fonctionnalités restent disponibles si tu refuses."
+  }
+}
