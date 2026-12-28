@@ -9,7 +9,11 @@ import { DAILY_PUSH_FLAG_KEY, schedulePeriodicReminder } from "./usePushNotifica
 // Geliştirmede açık; build'lerde EXPO_PUBLIC_DAILY_RITUAL=true ile.
 export const DAILY_RITUAL_ENABLED = __DEV__ || process.env.EXPO_PUBLIC_DAILY_RITUAL === "true";
 
-const lang = () => (i18next.language?.startsWith("en") ? "en" : "tr");
+// Günlük fikir dili = uygulama dili (desteklenmeyen bir dil gelirse İngilizce)
+const lang = () => {
+  const l = (i18next.language || "en").slice(0, 2);
+  return ["tr", "en", "es", "pt"].includes(l) ? l : "en";
+};
 
 async function syncLocalReminderFlag(on: boolean) {
   try {

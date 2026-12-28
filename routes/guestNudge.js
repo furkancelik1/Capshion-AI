@@ -22,6 +22,18 @@ function istanbulHour(date) {
 }
 
 function nudgeMessage(lang) {
+  if (lang === "es") {
+    return {
+      title: "Tus descripciones te esperan ✨",
+      body: `Crea una cuenta gratis y recibe ${BONUS} créditos de regalo. Tus descripciones quedan guardadas.`,
+    };
+  }
+  if (lang === "pt") {
+    return {
+      title: "Suas legendas estão esperando ✨",
+      body: `Crie uma conta grátis e ganhe ${BONUS} créditos de bônus. Suas legendas ficam salvas.`,
+    };
+  }
   if (lang === "en") {
     return {
       title: "Your captions are waiting ✨",
@@ -36,6 +48,18 @@ function nudgeMessage(lang) {
 
 function activationMessage(lang, credits) {
   const n = Math.max(Number(credits) || 0, 1);
+  if (lang === "es") {
+    return {
+      title: "Tu primera descripción está a un toque ✨",
+      body: `Elige una foto y con ${n === 1 ? "tu crédito gratis" : `tus ${n} créditos gratis`} tendrás descripción y hashtags.`,
+    };
+  }
+  if (lang === "pt") {
+    return {
+      title: "Sua primeira legenda está a um toque ✨",
+      body: `Escolha uma foto e, com ${n === 1 ? "seu crédito grátis" : `seus ${n} créditos grátis`}, a legenda e as hashtags ficam prontas.`,
+    };
+  }
   if (lang === "en") {
     return {
       title: "Your first caption is one tap away ✨",
@@ -56,7 +80,7 @@ function createGuestNudge({ pool, sendPushNotification, now = () => new Date() }
       `SELECT p.id, p.app_language
          FROM profiles p
         WHERE p.is_guest AND p.push_token IS NOT NULL AND p.guest_nudge_at IS NULL
-          AND ($1::boolean = false OR p.app_language = 'en')
+          AND ($1::boolean = false OR coalesce(p.app_language, 'tr') <> 'tr')
           AND (SELECT max(g.created_at) FROM generated_captions g WHERE g.user_id = p.id)
               BETWEEN now() - interval '48 hours' AND now() - interval '22 hours'
         LIMIT 500`,
@@ -86,7 +110,7 @@ function createGuestNudge({ pool, sendPushNotification, now = () => new Date() }
         WHERE p.push_token IS NOT NULL AND p.activation_nudge_at IS NULL
           AND p.credits > 0
           AND p.created_at BETWEEN now() - interval '48 hours' AND now() - interval '20 hours'
-          AND ($1::boolean = false OR p.app_language = 'en')
+          AND ($1::boolean = false OR coalesce(p.app_language, 'tr') <> 'tr')
           AND NOT EXISTS (SELECT 1 FROM generated_captions g WHERE g.user_id = p.id)
         LIMIT 500`,
       [quietTR],

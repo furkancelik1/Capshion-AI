@@ -15,7 +15,7 @@ const ACTIONS = {
   funnier: "Metni daha EĞLENCELİ ve esprili yap; görseldeki/konudaki somut detaya dayanan zekice bir mizah kat. Kaba ya da saldırgan olma.",
   rewrite: "Aynı konu ve tonla, öncekinden FARKLI bir açılış ve kurguyla YENİDEN yaz. Kelime tekrarından kaçın.",
 };
-const LANG_MAP = { tr: "Türkçe", en: "English", de: "Deutsch", fr: "Français", es: "Español", ar: "العربية", ru: "Русский" };
+const { LANG_NAMES: LANG_MAP } = require("./serverStrings");
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function buildRefinePrompt({ text, action, langName }) {

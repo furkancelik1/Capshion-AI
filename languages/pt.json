@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "O Capshion usa a câmera para você tirar a foto para a qual quer uma legenda.",
+    "NSPhotoLibraryUsageDescription": "O Capshion usa sua fototeca para você escolher as fotos para as quais quer legendas.",
+    "NSUserTrackingUsageDescription": "Esta permissão é usada só para mostrar anúncios mais relevantes. Todos os recursos funcionam mesmo se você não permitir."
+  }
+}

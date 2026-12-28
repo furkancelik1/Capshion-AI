@@ -115,8 +115,11 @@ function RootLayoutNav() {
     SplashScreen.hideAsync();
   }, [loading, i18nReady]);
 
+  // Oturum ve dil hazır olunca uygulama splash'in arkasında yüklenir; splash ancak ondan sonra açılır.
+  const appReady = !loading && i18nReady;
+
   useEffect(() => {
-    if (!splashDone || loading || !i18nReady) return;
+    if (!appReady) return;
 
     const inAuthGroup =
       segments[0] === "(auth)" || (segments[0] as string) === "(public)";
@@ -128,7 +131,7 @@ function RootLayoutNav() {
     } else if (user && !user.is_guest && inAuthGroup) {
       router.replace("/(tabs)");
     }
-  }, [splashDone, user, loading, segments, i18nReady]);
+  }, [appReady, user, segments]);
 
   useEffect(() => {
     const sub = Notifications.addNotificationResponseReceivedListener(
@@ -169,9 +172,7 @@ function RootLayoutNav() {
   return (
     <View style={{ flex: 1, backgroundColor: "#F2F2F7" }}>
       <AnimatedBackground />
-      {!splashDone ? (
-        <AnimatedSplashScreen onAnimationFinish={() => setSplashDone(true)} />
-      ) : (
+      {appReady && (
         <>
           <ThemeProvider value={customTheme}>
             <Stack
@@ -208,8 +209,11 @@ function RootLayoutNav() {
               />
             </Stack>
           </ThemeProvider>
-          <StatusBar style="dark" />
+          {splashDone && <StatusBar style="dark" />}
         </>
+      )}
+      {!splashDone && (
+        <AnimatedSplashScreen ready={appReady} onAnimationFinish={() => setSplashDone(true)} />
       )}
     </View>
   );

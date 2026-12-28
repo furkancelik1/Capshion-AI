@@ -28,7 +28,8 @@ const NICHES = {
   evcil: "Evcil hayvan",
 };
 const NICHE_IDS = Object.keys(NICHES);
-const LANGS = new Set(["tr", "en"]);
+const LANGS = new Set(["tr", "en", "es", "pt"]);
+const IDEA_LANG = { en: "English", es: "Latin American Spanish", pt: "Brazilian Portuguese" };
 
 // ── Tarih yardımcıları (İstanbul) ─────────────────────────────────────────
 function istanbulNow(date = new Date()) {
@@ -114,12 +115,13 @@ function buildIdeaPrompt({ niche, today, language }) {
   const special = specialDaysAround(today);
   let cliches = [];
   try { cliches = require("../prompts/captionPromptV3").TR_CLICHES || []; } catch { /* yoksa listesiz devam */ }
-  const langLine = language === "en"
-    ? "Write all fields in natural, everyday English."
+  const foreign = IDEA_LANG[language];
+  const langLine = foreign
+    ? `Write all fields in natural, everyday ${foreign}.`
     : `Tüm alanları doğal, günlük konuşma Türkçesiyle yaz. Şu klişeleri kullanma: ${cliches.slice(0, 30).map((c) => `"${c}"`).join(", ")}.`;
 
-  const langHead = language === "en"
-    ? "IMPORTANT: The user's app is in ENGLISH. Write every JSON field in English only, even though these instructions are in Turkish.\n\n"
+  const langHead = foreign
+    ? `IMPORTANT: The user's app is in ${foreign.toUpperCase()}. Write every JSON field in ${foreign} only, even though these instructions are in Turkish.\n\n`
     : "";
   return `${langHead}Sosyal medyada içerik üreten birine BUGÜN telefonuyla çekip paylaşabileceği TEK bir içerik fikri öner.
 
@@ -140,12 +142,12 @@ Sadece şu JSON'u döndür:
   "idea": "1-2 cümle: ne çekip paylaşacağı",
   "tip": "1 cümle: çekimle ilgili pratik bir ipucu (ışık, açı, kompozisyon)",
   "hook": "bu paylaşım için örnek bir caption ilk satırı, en fazla 90 karakter"
-}${language === "en" ? "\n\nReminder: all four fields in ENGLISH." : ""}`;
+}${foreign ? `\n\nReminder: all four fields in ${foreign.toUpperCase()}.` : ""}`;
 }
 
-// İngilizce istenip Türkçe gelen fikri yakala (ğ, ş, ı gibi harfler İngilizcede geçmez)
+// Türkçe dışı bir dil istenip Türkçe gelen fikri yakala (ğ, ş, ı gibi harfler bu dillerde geçmez)
 function languageMismatch(idea, language) {
-  if (language !== "en" || !idea) return false;
+  if (!IDEA_LANG[language] || !idea) return false;
   return /[ğĞşŞıİ]/.test(`${idea.title} ${idea.idea} ${idea.tip} ${idea.hook}`);
 }
 
@@ -256,11 +258,16 @@ function createScheduler({ pool, sendPushNotification, getOrCreateIdea, now = ()
         [row.user_id, today],
       );
       if (!claim.rowCount) continue;
-      const en = row.language === "en";
+      const n = streak.current;
+      const [title, body] = {
+        en: [`🔥 Keep your ${n}-day streak`, `One post today makes it ${n + 1}.`],
+        es: [`🔥 No pierdas tu racha de ${n} días`, `Una publicación hoy y llegas a ${n + 1}.`],
+        pt: [`🔥 Não perca sua sequência de ${n} dias`, `Um post hoje e você chega a ${n + 1}.`],
+      }[row.language] || [`🔥 ${n} günlük serin bozulmasın`, `Bugün bir paylaşım hazırla, serin ${n + 1} olsun.`];
       await sendPushNotification(
         row.user_id,
-        en ? `🔥 Keep your ${streak.current}-day streak` : `🔥 ${streak.current} günlük serin bozulmasın`,
-        en ? `One post today makes it ${streak.current + 1}.` : `Bugün bir paylaşım hazırla, serin ${streak.current + 1} olsun.`,
+        title,
+        body,
         { type: "streak_reminder", screen: "home" },
       ).then(() => sent++).catch((err) => console.error("[Daily] Akşam bildirimi hatası:", err.message));
     }

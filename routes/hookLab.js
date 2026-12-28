@@ -35,7 +35,7 @@ const PLATFORM_PRESETS = {
 };
 const PLATFORM_IDS = Object.keys(PLATFORM_PRESETS);
 
-const LANG_MAP = { tr: "Türkçe", en: "English", de: "Deutsch", fr: "Français", es: "Español", ar: "العربية", ru: "Русский" };
+const { LANG_NAMES: LANG_MAP } = require("./serverStrings");
 const FEEDBACK_ACTIONS = new Set(["like", "skip", "copy", "edit_copy"]);
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

@@ -65,7 +65,7 @@ if (!fs.existsSync("uploads")) fs.mkdirSync("uploads");
 
 const app = express();
 app.set('trust proxy', 1);
-// Uygulama dili Accept-Language ile gelir; Türkçe dışındaki dillerde hata mesajları İngilizceye çevrilir
+// Uygulama dili Accept-Language ile gelir; hata mesajları kullanıcının diline çevrilir (tr, en, es, pt)
 const EN_ERRORS = {
   "Çok fazla istek. Lütfen daha sonra tekrar deneyin.": "Too many requests. Please try again later.",
   "E-posta ve şifre zorunludur.": "Email and password are required.",
@@ -101,14 +101,17 @@ const EN_ERRORS = {
   "Kendi davet kodunu kullanamazsın.": "You can't use your own invite code.",
   "Zaten bir davet kodu kullandın.": "You've already used an invite code.",
 };
+const serverStrings = require("./routes/serverStrings");
+const LOCALIZED_ERRORS = { en: EN_ERRORS, es: serverStrings.ES_ERRORS, pt: serverStrings.PT_ERRORS };
 app.use((req, res, next) => {
-  const al = (req.get("accept-language") || "").toLowerCase();
-  req.lang = al && !al.startsWith("tr") ? "en" : "tr";
-  if (req.lang === "en") {
+  req.lang = serverStrings.langFromHeader(req.get("accept-language"));
+  const table = LOCALIZED_ERRORS[req.lang];
+  if (table) {
     const json = res.json.bind(res);
     res.json = (body) => {
-      if (body && typeof body.error === "string" && EN_ERRORS[body.error]) {
-        body = { ...body, error: EN_ERRORS[body.error] };
+      if (body && typeof body.error === "string") {
+        const msg = table[body.error] || (req.lang !== "en" && EN_ERRORS[body.error]);
+        if (msg) body = { ...body, error: msg };
       }
       return json(body);
     };
@@ -854,7 +857,7 @@ app.post("/api/captions/generate", authenticateToken, upload.array("images", 5),
 
     const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-    const langMap = { tr: "Türkçe", en: "English", de: "Deutsch", fr: "Français", es: "Español", ar: "العربية", ru: "Русский" };
+    const langMap = serverStrings.LANG_NAMES;
     const langName = langMap[language] || language || "Türkçe";
 
     const prompt = buildActivePrompt({
@@ -946,10 +949,11 @@ En az 2, en fazla 4 caption üret.`, { isPerImage: false, imageCount: files.leng
 
       const captions = aiCaptions.map((c) => ({ text: c.caption_text, hashtags: c.hashtags }));
 
+      const readyPush = serverStrings.captionsReadyPush(req.lang);
       sendPushNotification(
         req.userId,
-        langName === "Türkçe" ? "Başlıkların Hazır! ✨" : "Your captions are ready! ✨",
-        langName === "Türkçe" ? "Yapay zeka harika içerikler üretti. İncelemek için dokun!" : "Tap to see what we wrote for you.",
+        readyPush.title,
+        readyPush.body,
         { screen: "history", post_id: postId }
       ).catch(err => console.error("[Push] Async error:", err.message));
 
@@ -1013,7 +1017,7 @@ app.post("/api/captions/generate-json", authenticateToken, async (req, res) => {
 
     const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-    const langMap = { tr: "Türkçe", en: "English", de: "Deutsch", fr: "Français", es: "Español", ar: "العربية", ru: "Русский" };
+    const langMap = serverStrings.LANG_NAMES;
     const langName = langMap[language] || language || "Türkçe";
 
     const basePrompt = buildActivePrompt({
@@ -1082,7 +1086,7 @@ En az 2, en fazla 4 caption üret.`, { isPerImage: false, imageCount: images.len
       : "Write captions from FIRST-PERSON (I/me/my) perspective. Do not return empty. Do NOT use question sentences.";
     const fallbackPrompt = langName === "Türkçe"
       ? `Fotoğraf için "Ben" ağzından kısa, doğal bir Instagram altyazısı yaz. Sadece şu JSON formatında yanıt ver: {"captions": [{"caption_text": "...", "hashtags": ["#tag1"]}]}. ${retryMsg}`
-      : `Write a short, first-person Instagram caption for the image. Respond ONLY in this exact JSON format: {"captions": [{"caption_text": "...", "hashtags": ["#tag1"]}]}. ${retryMsg}`;
+      : `Write a short, first-person Instagram caption for the image in ${langName}. Respond ONLY in this exact JSON format: {"captions": [{"caption_text": "...", "hashtags": ["#tag1"]}]}. ${retryMsg}`;
 
     let attempts = 0;
     let aiCaptions = [];
@@ -1176,10 +1180,11 @@ En az 2, en fazla 4 caption üret.`, { isPerImage: false, imageCount: images.len
         image_index: c.image_index,
       }));
 
+      const readyPush = serverStrings.captionsReadyPush(req.lang);
       sendPushNotification(
         req.userId,
-        langName === "Türkçe" ? "Başlıkların Hazır! ✨" : "Your captions are ready! ✨",
-        langName === "Türkçe" ? "Yapay zeka harika içerikler üretti. İncelemek için dokun!" : "Tap to see what we wrote for you.",
+        readyPush.title,
+        readyPush.body,
         { screen: "history", post_id: postId }
       ).catch(err => console.error("[Push] Async error:", err.message));
 

@@ -113,11 +113,16 @@ function registerReferralRoutes(app, { pool, authenticateToken, sendPushNotifica
 
     if (granted && referrerId) {
       const lang = await pool.query("SELECT app_language FROM profiles WHERE id::text = $1", [referrerId]);
-      const en = lang.rows[0]?.app_language === "en";
+      const msg = {
+        tr: [`🎉 +${REWARD} kredi`, "Davet ettiğin arkadaşın ilk başlığını oluşturdu."],
+        en: [`🎉 +${REWARD} credits`, "A friend you invited created their first caption."],
+        es: [`🎉 +${REWARD} créditos`, "Un amigo que invitaste creó su primera descripción."],
+        pt: [`🎉 +${REWARD} créditos`, "Um amigo que você convidou criou a primeira legenda."],
+      }[lang.rows[0]?.app_language || "tr"] || [`🎉 +${REWARD} credits`, "A friend you invited created their first caption."];
       sendPushNotification(
         referrerId,
-        en ? `🎉 +${REWARD} credits` : `🎉 +${REWARD} kredi`,
-        en ? "A friend you invited created their first caption." : "Davet ettiğin arkadaşın ilk başlığını oluşturdu.",
+        msg[0],
+        msg[1],
         { type: "referral_reward", screen: "invite" },
       ).catch(() => {});
     }
@@ -126,7 +131,7 @@ function registerReferralRoutes(app, { pool, authenticateToken, sendPushNotifica
 
   async function onCaptionGenerated(userId, lang) {
     try {
-      if (lang === "tr" || lang === "en") {
+      if (["tr", "en", "es", "pt"].includes(lang)) {
         await pool.query(
           "UPDATE profiles SET app_language = $2 WHERE id = $1 AND app_language IS DISTINCT FROM $2",
           [userId, lang],

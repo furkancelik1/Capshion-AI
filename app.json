@@ -57,13 +57,13 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash.png",
-          "imageWidth": 100,
+          "image": "./assets/images/splash-lens.png",
+          "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#000000",
+          "backgroundColor": "#1E1040",
           "dark": {
-            "image": "./assets/images/splash.png",
-            "backgroundColor": "#000000"
+            "image": "./assets/images/splash-lens.png",
+            "backgroundColor": "#1E1040"
           }
         }
       ],
@@ -126,7 +126,9 @@
     },
     "locales": {
       "en": "./languages/en.json",
-      "tr": "./languages/tr.json"
+      "tr": "./languages/tr.json",
+      "es": "./languages/es.json",
+      "pt": "./languages/pt.json"
     }
   }
 }

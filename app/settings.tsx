@@ -5,6 +5,7 @@ import { GlassTheme } from "@/constants/LiquidGlass";
 import { PRIVACY_URL, STORE_REVIEW_URL, TERMS_URL } from "@/constants/links";
 import { useAuth } from "@/hooks/useAuth";
 import { DAILY_RITUAL_ENABLED, useDailyRitual } from "@/hooks/useDailyRitual";
+import { SUPPORTED_LANGUAGES } from "@/i18n";
 import { api } from "@/services/api";
 import { logAppEvent } from "@/utils/analytics";
 import { hasPremiumEntitlement } from "@/utils/revenueCat";
@@ -159,7 +160,7 @@ export default function SettingsScreen() {
 
   const version = Application.nativeApplicationVersion ?? "";
   const build = Application.nativeBuildVersion ?? "";
-  const isTr = i18n.language?.startsWith("tr");
+  const currentLang = (i18n.language || "en").slice(0, 2);
 
   return (
     <View style={styles.container}>
@@ -192,8 +193,8 @@ export default function SettingsScreen() {
             label={t("profile.language")}
             right={
               <View style={styles.langToggle}>
-                {(["tr", "en"] as const).map((lng) => {
-                  const active = lng === "tr" ? isTr : !isTr;
+                {SUPPORTED_LANGUAGES.map((lng) => {
+                  const active = currentLang === lng;
                   return (
                     <TouchableOpacity
                       key={lng}
@@ -379,7 +380,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   langChip: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 999,
     borderWidth: 0.5,
