@@ -175,11 +175,11 @@ export default function LoginScreen() {
       >
         <View style={styles.header}>
           <Image
-            source={require('@/assets/images/logo.png')}
+            source={require('@/assets/images/logo-mark.png')}
             style={styles.logo}
             resizeMode="contain"
           />
-          <Text style={styles.brand}>CAPSHION</Text>
+          <Text style={styles.brand}>Capshion AI</Text>
           <Text style={styles.title}>{t('auth.welcomeBack')}</Text>
           <Text style={styles.subtitle}>{t('auth.loginSubtitle')}</Text>
         </View>
@@ -344,15 +344,15 @@ const styles = StyleSheet.create({
     marginBottom: 36,
   },
   logo: {
-    width: 96,
-    height: 96,
+    width: 72,
+    height: 72,
     marginBottom: 12,
   },
   brand: {
-    fontSize: 16,
+    fontSize: 20,
     fontWeight: '800',
-    letterSpacing: 3,
-    color: GlassTheme.neonPlatinum,
+    letterSpacing: -0.3,
+    color: GlassTheme.textMain,
     marginBottom: 20,
   },
   title: {

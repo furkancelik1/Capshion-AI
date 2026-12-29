@@ -184,11 +184,11 @@ export default function RegisterScreen() {
       >
         <View style={styles.header}>
           <Image
-            source={require('@/assets/images/logo.png')}
+            source={require('@/assets/images/logo-mark.png')}
             style={styles.logo}
             resizeMode="contain"
           />
-          <Text style={styles.brand}>CAPSHION</Text>
+          <Text style={styles.brand}>Capshion AI</Text>
           <Text style={styles.title}>{user?.is_guest ? t('guest.registerTitle') : t('auth.createAccount')}</Text>
           <Text style={styles.subtitle}>{user?.is_guest ? t('guest.registerSubtitle') : t('auth.subtitle')}</Text>
         </View>
@@ -422,10 +422,10 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   brand: {
-    fontSize: 16,
+    fontSize: 20,
     fontWeight: '800',
-    letterSpacing: 3,
-    color: GlassTheme.neonPlatinum,
+    letterSpacing: -0.3,
+    color: GlassTheme.textMain,
     marginBottom: 20,
   },
   title: {
